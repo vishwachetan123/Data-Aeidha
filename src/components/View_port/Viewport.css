@@ -1,0 +1,64 @@
+.table-scroll-container {
+
+  display: inline-block;
+  /* overflow-x: auto; */
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  font-family: 'Segoe UI', sans-serif;
+  margin: 10px auto 40px auto; 
+  margin-top: 10px;
+  height: auto;
+  margin-bottom: 40px;
+  /* max-height: 400px; */
+  max-width: 100%;
+  justify-content: center;
+
+ 
+}
+
+.table-wrapper {
+  min-width: fit-content;
+  display: inline-block;
+}
+
+.table-header {
+  display: flex;
+  background-color: #e0c6f5;
+  font-weight: 600;
+  border-bottom: none; 
+  color: #4b007d;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.table-cell {
+  padding: 10px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-right: 1px solid #ddd;
+  font-size: 14px;
+  color: #4b4b4b;
+  background-color: white;
+}
+
+.header-cell {
+  background-color: #e0c6f5;
+  font-size: 15px;
+}
+
+.table-row {
+  display: flex;
+  border-bottom: 1px solid #eee;
+}
+
+.table-row:nth-child(even) .table-cell {
+  background-color: #faf4ff;
+}
+
+.table-row:hover .table-cell {
+  background-color: #f0e7fb;
+}

@@ -1,0 +1,36 @@
+:root {
+  /* palette */
+  --clr-white:#ffffff; --clr-black:#000000;
+  --clr-slate-50:#f8fafc; --clr-slate-100:#f1f5f9; --clr-slate-200:#e2e8f0; --clr-slate-300:#cbd5e1;
+  --clr-slate-700:#334155; --clr-slate-900:#0f172a;
+  --clr-sky-100:#e0f2fe; --clr-sky-700:#0369a1; --clr-sky-500:#0ea5e9;
+
+  /* semantic aliases */
+  --bg-app: var(--clr-slate-50);
+  --bg-card: var(--clr-white);
+  --text-primary: var(--clr-slate-900);
+  --text-secondary: #374151;
+  --border-subtle: var(--clr-slate-200);
+  --accent: var(--clr-sky-700);
+  --accent-weak: var(--clr-sky-100);
+
+  /* type */
+  --ff-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --fs-12: .75rem; --fs-14: .875rem; --fs-16: 1rem; --fs-18: 1.125rem; --fs-24: 1.5rem;
+
+  /* spacing */
+  --sp-4:4px; --sp-6:6px; --sp-8:8px; --sp-12:12px; --sp-16:16px; --sp-20:20px; --sp-24:24px; --sp-32:32px;
+
+  /* radius, shadows, z */
+  --rad-6:6px; --rad-8:8px; --rad-12:12px; --rad-20:20px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.04);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.15);
+  --z-nav: 100;
+  --z-modal: 9999;
+
+  /* app chrome */
+  --app-chrome: 220px;
+
+  /* breakpoints */
+  --bp-sm: 480px; --bp-md: 768px; --bp-lg: 1280px;
+}

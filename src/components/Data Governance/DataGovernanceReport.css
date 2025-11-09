@@ -1,0 +1,404 @@
+/* Enhanced DataGovernanceReport.css with standardized styling matching DataInsights */
+.data-governance-container {
+  width: 1200px;
+  height: 2000px;
+  padding: 20px;
+  margin-left: -100px;
+  margin-top: 50px;
+  background-color: #fff;
+
+
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  border-radius: 8px;
+  /* Hide scrollbar but allow scrolling */
+  scrollbar-width: thin;
+  scrollbar-color: #e0e0e0 transparent;
+}
+
+/* Custom scrollbar styles */
+.data-governance-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.data-governance-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.data-governance-container::-webkit-scrollbar-thumb {
+  background-color: #e0e0e0;
+  border-radius: 10px;
+}
+
+/* Add standard property alongside vendor prefix */
+.data-governance-container {
+  scrollbar-width: thin;
+  scrollbar-color: #e0e0e0 transparent;
+  -webkit-appearance: none;
+  appearance: none; /* Standard property */
+}
+
+.data-governance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2%;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 15px;
+}
+
+.data-governance-header h1 {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+  color: #333;
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.data-governance-header h1::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 0;
+  width: 50px;
+  height: 3px;
+  background: linear-gradient(90deg, #6a3093, #7cc3ff);
+  border-radius: 3px;
+}
+
+/* Data cards - KPI styling */
+.data-cards {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.data-card {
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  padding: 20px;
+  min-width: 160px;
+  flex: 1;
+  transition: all 0.3s ease;
+  border: 1px solid #eaeaea;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.data-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.08);
+  border-color: #d1e6ff;
+}
+
+.data-card h3 {
+  font-size: 11px;
+  margin-top: 0;
+  margin-bottom: 10px;
+  text-align: center;
+  color: #6c757d;
+}
+
+.data-value {
+  font-size: 21px;
+  font-weight: bold;
+  margin: 0;
+  text-align: center;
+  background: linear-gradient(90deg, #6a3093, #00aeef);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  transition: all 0.3s ease;
+}
+
+.data-card:hover .data-value {
+  transform: scale(1.05);
+}
+
+/* Charts container styling */
+.charts-container {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+/* Special container for data quality sections */
+.data-quality-container {
+  display: flex;
+  gap: 20px;
+  width: 81.5%;
+  flex-wrap: nowrap;
+  margin-bottom: 30px;
+}
+
+/* Special container for bottom charts */
+.bottom-charts-container {
+  display: flex;
+  gap: 20px;
+  
+  width: 539px;
+  flex-wrap: nowrap;
+  margin-bottom: 30px;
+}
+
+.chart-wrapper {
+  flex: 1;
+  min-width: 300px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 20px;
+  
+  font-size: 12px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  background-color: #fff;
+}
+
+/* Special sizing for data quality wrappers */
+.data-quality-wrapper {
+  flex: 0 0 calc(50% - 10px);
+  
+  min-width: 0;
+}
+
+/* Special sizing for bottom charts wrappers */
+.bottom-chart-wrapper {
+  flex: 0 0 calc(33.33% - 13.33px);
+  min-width: 0;
+  padding: 15px;
+  
+  height: 240px; /* Fixed height for bottom charts */
+  position: relative;
+}
+
+.chart-wrapper:hover {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.chart-wrapper h2 {
+  font-size: 16px;
+  margin-bottom: 15px;
+  
+  color: #333;
+  position: relative;
+  display: inline-block;
+}
+
+.bottom-chart-wrapper h2 {
+  font-size: 14px;
+  
+  margin-bottom: 10px;
+}
+
+.chart-wrapper h2::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 100%;
+  
+  height: 2px;
+  background: linear-gradient(90deg, #6a3093, transparent);
+}
+
+/* Data Quality Scorecard styling */
+.scorecard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.scorecard-item {
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  transition: all 0.3s ease;
+  border: 1px solid #eaeaea;
+}
+
+.scorecard-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+  border-color: #d1e6ff;
+}
+
+.scorecard-label {
+  font-size: 14px;
+  color: #6c757d;
+  margin-bottom: 8px;
+}
+
+.scorecard-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #6a3093;
+  margin-bottom: 4px;
+}
+
+.growth {
+  font-size: 12px;
+  color: #2e7d32;
+}
+
+/* Data Quality Health styling */
+.data-quality-health {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  min-height: 100px;
+}
+
+.growth-indicator {
+  font-size: 24px;
+  font-weight: bold;
+  color: #2e7d32;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.triangle.up::after {
+  content: "▲";
+  color: #2e7d32;
+  margin-left: 8px;
+}
+
+.kpi-note {
+  font-size: 14px;
+  color: #6c757d;
+  text-align: center;
+}
+
+/* Center labels for pie charts */
+.pie-center-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -30%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.main-value {
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 28px;
+  color: #9c59b6; /* Match first pie segment color */
+}
+
+.sub-value {
+  font-size: 12px;
+  color: #e94057; /* Match second pie segment color */
+}
+
+.time-center-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -30%);
+  text-align: center;
+  font-weight: bold;
+  font-size: 16px;
+  color: #6a3093;
+  pointer-events: none;
+}
+
+/* Animation keyframes */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Apply animation to chart wrappers */
+.chart-wrapper {
+  
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Responsive styles */
+@media (max-width: 992px) {
+  .data-governance-container {
+    width: 95%;
+    margin-left: 0;
+    padding: 15px;
+  }
+  
+  .chart-wrapper {
+    
+    min-width: 100%;
+  }
+  
+  .data-card {
+    min-width: 120px;
+  }
+  
+  .charts-container {
+    flex-direction: column;
+    
+  }
+  
+  .data-quality-container, .bottom-charts-container {
+    flex-direction: column;
+    
+    width: 100%;
+  }
+  
+  .data-quality-wrapper, .bottom-chart-wrapper {
+    flex: 1;
+  }
+  
+  .scorecard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.tab-navigation {
+  display: flex;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.tab-navigation button {
+  padding: 10px 20px;
+  border: none;
+  background-color: #eee;
+  cursor: pointer;
+  font-weight: bold;
+  border-radius: 5px;
+}
+
+.tab-navigation button.active-tab {
+  background-color: #9c59b6;
+  color: white;
+}
+
+.lineage-tab-container {
+  padding: 20px;
+  background: #f4f4f4;
+  border-radius: 10px;
+}
+
+.additional-html-container {
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 10px;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.custom-table th,
+.custom-table td {
+  border: 1px solid #ccc;
+  padding: 10px;
+  text-align: left;
+}

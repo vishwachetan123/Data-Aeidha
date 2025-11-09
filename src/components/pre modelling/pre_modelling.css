@@ -1,0 +1,177 @@
+/* Purple Theme Variables */
+:root {
+  --primary-purple: #9c27b0;
+  --secondary-purple: #673ab7;
+  --light-purple: #e1bee7;
+  --dark-purple: #4a148c;
+  --accent-purple: #3f51b5;
+  --background-light: #fafafa;
+  --text-primary: #212121;
+  --text-secondary: #757575;
+  --border-color: #e0e0e0;
+  --shadow-light: 0 2px 8px rgba(156, 39, 176, 0.1);
+  --shadow-medium: 0 4px 16px rgba(156, 39, 176, 0.15);
+}
+
+/* Global Reset and Flex Layout */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  width: 2000px;
+  overflow: hidden; /* Prevent double scrollbars */
+}
+
+#root {
+  height: 100vh;
+  width: 2000px;
+  display: flex; /* Flex layout for sidebar + main content */
+  overflow: hidden;
+}
+
+/* Sidebar - Fixed width */
+.ant-layout-sider {
+  width: 256px; /* Adjust to your sidebar width */
+  height: 100vh;
+  flex-shrink: 0;
+  overflow-y: auto; /* Sidebar scroll if needed */
+  position: relative;
+  z-index: 100;
+}
+
+/* Main Container - Shifted Right and Scrollable */
+.pre-modelling-container {
+  flex: 1; /* Takes remaining space after sidebar */
+  height: 100vh; /* Fixed height for scrolling */
+  background: linear-gradient(135deg, #f5f5f5 0%, #e8eaf6 100%);
+  padding: 24px;
+  box-sizing: border-box;
+  overflow-y: auto; /* Enable vertical scrolling */
+  overflow-x: hidden;
+  position: relative;
+  display: block;
+  margin-top: 30px;
+  margin-left: -100px;
+  width: 1300px; /* Full width of the viewport */
+}
+
+/* Content Wrapper */
+.content-wrapper {
+  background: white;
+  border-radius: 12px;
+  box-shadow: var(--shadow-light);
+  width: 100%;
+  min-height: auto;
+  overflow: visible;
+  margin-top: 20px;
+}
+
+/* Tab Content Area - Full Width */
+.tab-content-area {
+  width: 100%;           /* Fill entire width of container */
+  padding: 24px;         /* Adjust padding as needed */
+  box-sizing: border-box; /* Include padding in width calculation */
+  min-height: auto;
+  flex-grow: 1;          /* If inside flex container, allow expansion */
+}
+
+/* Card Styles */
+.dashboard-card, .control-card, .config-card, .status-card, 
+.history-card, .chart-card, .quality-card, .analysis-card, .outputs-card {
+  border-radius: 12px;
+  box-shadow: var(--shadow-light);
+  border: 1px solid var(--border-color);
+  margin-bottom: 20px;
+  width: 100%;
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Header & KPI Sections */
+.page-header {
+  text-align: center;
+  margin-bottom: 32px;
+  padding: 24px;
+  background-color: #e0e0e0;
+  border-radius: 12px;
+  box-shadow: var(--shadow-medium);
+}
+
+.kpi-card {
+  border-radius: 12px;
+  box-shadow: var(--shadow-light);
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+  background: white;
+}
+
+/* Sidebar Menu Text Color Protection */
+.ant-menu-item,
+.ant-menu-submenu-title,
+.ant-menu-item a,
+.ant-menu-submenu-title a,
+.ant-layout-sider .ant-menu-item,
+.ant-layout-sider .ant-menu-submenu-title {
+  color: #000000 !important;
+}
+
+.ant-menu-item:hover,
+.ant-menu-submenu-title:hover,
+.ant-menu-item:hover a,
+.ant-menu-submenu-title:hover a {
+  color: #000000 !important;
+}
+
+.ant-menu-item-selected,
+.ant-menu-item-selected a {
+  color: #000000 !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  #root {
+    flex-direction: column;
+  }
+  
+  .ant-layout-sider {
+    width: 100vw;
+    height: auto;
+    display: none; /* Hide sidebar on small screens */
+  }
+  
+  .pre-modelling-container {
+    width: 100vw;
+    height: calc(100vh - 60px); /* Adjust height if you have a header */
+    padding: 16px;
+  }
+  
+  .page-header {
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  
+  .tab-content-area {
+    padding: 16px;
+  }
+  
+  .control-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .control-btn {
+    width: 100%;
+    max-width: 280px;
+  }
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

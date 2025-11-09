@@ -1,0 +1,505 @@
+/* ProductMapping.css - Styled to match DataInsights theme */
+
+.product-mapping-container {
+    width: 450px;
+    height: 90vh;
+    margin-left: -100px;
+    margin-top: 50px;
+    margin-bottom: -400px;
+    background-color: #fff;
+    width: 1400px;
+    padding: 20px;
+    position: relative;
+    max-height: calc(120vh - 100px);
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    /* Hide scrollbar but allow scrolling */
+    scrollbar-width: thin;
+    scrollbar-color: #e0e0e0 transparent;
+  }
+  
+  /* Custom scrollbar styles */
+  .product-mapping-container::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .product-mapping-container::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .product-mapping-container::-webkit-scrollbar-thumb {
+    background-color: #e0e0e0;
+    border-radius: 10px;
+  }
+  
+  /* Add standard property alongside vendor prefix */
+  .product-mapping-container {
+    scrollbar-width: thin;
+    scrollbar-color: #e0e0e0 transparent;
+    -webkit-appearance: none;
+    appearance: none; /* Standard property */
+  }
+  
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2%;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 15px;
+  }
+  
+  .header h2 {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0;
+    color: #333;
+    position: relative;
+    transition: color 0.3s ease;
+  }
+  
+  .header h2::after {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    left: 0;
+    width: 50px;
+    height: 3px;
+    background: linear-gradient(90deg, #6a3093, #7cc3ff);
+    border-radius: 3px;
+  }
+  
+  .close-button {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+    transition: all 0.2s ease;
+  }
+  
+  
+  /* Tabs Container Styles */
+  .tabs-container {
+    display: flex;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e9ecef;
+    position: sticky;
+    top: 0;
+    background-color: #fff;
+    z-index: 10;
+    padding-bottom: 1px;
+  }
+  
+  .tab {
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    position: relative;
+    color: #6c757d;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+  }
+  
+  .tab:hover {
+    color: #6a3093;
+  }
+  
+  .tab.active {
+    color: #6a3093;
+    font-weight: bold;
+  }
+  
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: #6a3093;
+    transform: scaleX(1);
+    transition: transform 0.3s ease;
+  }
+  
+  .tab:not(.active)::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: #6a3093;
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  
+  .tab:hover::after {
+    transform: scaleX(0.5);
+  }
+  
+  /* Tab Content Styles */
+  .tab-content {
+    animation: fadeIn 0.5s ease-in-out;
+    overflow: visible;
+    height: auto;
+    padding-bottom: 50px;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  /* Instruction Panel */
+  .instruction-panel {
+    background-color: #e8f4ff;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border-left: 4px solid #6a3093;
+    transition: all 0.3s ease;
+  }
+  
+  .instruction-panel:hover {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+  }
+  
+  .instruction-panel p {
+    margin: 0;
+    color: #0056b3;
+    font-size: 13px;
+  }
+  
+  /* Upload Options Container */
+  .upload-options-container {
+    margin-top: 20px;
+  }
+  
+  .upload-tabs {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+  }
+  
+  .upload-tab {
+    padding: 10px 15px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    font-size: 13.5px;
+    color: #555;
+    transition: all 0.3s ease;
+  }
+  
+  .upload-tab:hover {
+    color: #6a3093;
+  }
+  
+  .upload-tab.active {
+    color: #6a3093;
+    border-bottom-color: #6a3093;
+    font-weight: 500;
+  }
+  
+  /* Path Input Container */
+  .path-input-container {
+    padding: 20px 0;
+    animation: slideInRight 0.4s ease-out;
+  }
+  
+  .path-input-container h3 {
+    font-size: 20px;
+    color: #333;
+    margin-bottom: 20px;
+    position: relative;
+    display: inline-block;
+  }
+  
+  .path-input-container h3::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, #6a3093, transparent);
+  }
+  
+  .path-input-container p {
+    margin-bottom: 10px;
+    color: #555;
+  }
+  
+  .directory-path-input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 20px;
+    background-color: #f5f5f5;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  
+  .directory-path-input:focus {
+    border-color: #6a3093;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(106, 48, 147, 0.1);
+  }
+  
+  .import-button {
+    padding: 10px 25px;
+    background-color: #ffffff;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s;
+  }
+  
+  .import-button:hover {
+    background-color: #6a3093;
+    color: white;
+    border-color: #6a3093;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(106, 48, 147, 0.2);
+  }
+  
+  /* Browse Files Container */
+  .browse-files-container {
+    padding: 20px 0;
+    animation: slideInRight 0.4s ease-out;
+  }
+  
+  .browse-files-container p {
+    margin-bottom: 15px;
+    color: #555;
+  }
+  
+  .drop-zone {
+    border: 2px dashed #ccc;
+    margin-left: 20px;
+    padding: 20px 5px;
+    width: 360px;
+    height: 180px;
+    text-align: center;
+    background-color: #f9f9f9;
+    border-radius: 5px;
+    margin-bottom: 1px;
+    
+    transition: all 0.3s;
+  }
+  
+
+
+  
+  .drop-zone:hover {
+    border-color: #6a3093;
+    background-color: #f5f7ff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.08);
+  }
+  
+  .upload-icon {
+    color: #aab9cf;
+    margin-bottom: 15px;
+    font-size: 10px;
+    margin-top: -10px;
+    transition: all 0.3s;
+  }
+  
+  .drop-zone:hover .upload-icon {
+    color: #6a3093;
+    transform: scale(1.1);
+  }
+  
+  .drop-text p {
+    margin: 5px 0;
+    color: #555;
+  }
+  
+  .file-limit {
+    font-size: 12px;
+    color: #888;
+  }
+  
+  .browse-button {
+    margin-top: 10px;
+    padding: 10px 30px;
+    background-color: #fff;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.3s;
+  }
+  
+  .browse-button:hover {
+    background-color: #6a3093;
+    color: white;
+    border-color: #6a3093;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(106, 48, 147, 0.2);
+  }
+  
+  /* Uploaded Files Section */
+  .uploaded-files-section {
+    margin-top: 25px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  }
+  
+  .uploaded-files-section:hover {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    border-color: #d1e6ff;
+  }
+  
+  .toggle-metadata {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    cursor: pointer;
+    background-color: #fff;
+  }
+  
+  .toggle-metadata:hover {
+    background-color: #f8f8f8;
+  }
+  
+  .arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+  
+  .arrow.up {
+    transform: rotate(180deg);
+  }
+  
+  .files-list {
+    padding: 15px;
+    border-top: 1px solid #ddd;
+    background-color: #f9f9f9;
+    animation: fadeIn 0.4s ease-in-out;
+  }
+  
+  .files-list h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #333;
+    position: relative;
+    display: inline-block;
+  }
+  
+  .files-list h4::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, #6a3093, transparent);
+  }
+  
+  .files-list ul {
+    list-style-type: none;
+    padding-left: 0;
+  }
+  
+  .files-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    transition: all 0.2s;
+  }
+  
+  .files-list li:hover {
+    background-color: #f0f7ff;
+    padding-left: 5px;
+  }
+  
+  .files-list li:last-child {
+    border-bottom: none;
+  }
+  
+  /* Placeholder Message */
+  .placeholder-message {
+    padding: 50px 0;
+    text-align: center;
+    color: #888;
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  
+  .placeholder-message p {
+    font-size: 18px;
+    padding: 30px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    display: inline-block;
+    border: 1px dashed #ddd;
+    transition: all 0.3s;
+  }
+  
+  .placeholder-message p:hover {
+    background-color: #f0f7ff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+    border-color: #d1e6ff;
+  }
+  
+  /* Animation keyframes */
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  
+  @keyframes slideInRight {
+    from { transform: translateX(20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  
+  /* Responsive styles */
+  @media (max-width: 992px) {
+    .product-mapping-container {
+      width: 95%;
+      margin-left: 0;
+      padding: 15px;
+      font-size: 2px;
+    }
+    
+    .tabs-container, .upload-tabs {
+      flex-direction: column;
+    }
+    
+    .tab, .upload-tab {
+      border-bottom: none;
+      border-left: 3px solid transparent;
+      margin-bottom: 5px;
+    }
+    
+    .tab.active, .upload-tab.active {
+      border-bottom: none;
+      border-left: 3px solid #6a3093;
+    }
+  }
+  
+  /* Fix for Firefox if needed */
+  @supports (-moz-appearance: none) {
+    .product-mapping-container {
+      scrollbar-width: thin;
+    }
+  }

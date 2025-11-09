@@ -1,0 +1,84 @@
+:root{
+  --primary-purple:#ab76dc; --primary-pink:#8479b7; --sidebar-gradient-start:#6052e4; --sidebar-gradient-end:#9333ea;
+  --text-light:#fff; --hover-color:rgba(255,255,255,0.12); --active-color:rgba(255,255,255,0.2);
+  --active-item-color:rgba(255,255,255,0.15); --active-border:#f5d6ff; --active-glow:rgba(255,255,255,0.8);
+}
+
+/* Base container - we use a CSS var for width so toggle can follow */
+.sidebar{
+  height:100vh; background:linear-gradient(to bottom,var(--sidebar-gradient-start),var(--sidebar-gradient-end));
+  color:var(--text-light); position:fixed; left:0; top:0; display:flex; flex-direction:column; overflow-y:auto;
+  scrollbar-width:thin; scrollbar-color:rgba(255,255,255,0.3) transparent; box-shadow:4px 0 10px rgba(0,0,0,0.1);
+  z-index:1; transition:all .4s ease; margin-top:55px;
+}
+
+/* Set sidebar width values via classes (CSS variable used by toggle) */
+.expanded-sidebar{ --sidebar-width: 212px; width: var(--sidebar-width); padding:10px; }
+.collapsed-sidebar{ --sidebar-width: 60px; width: var(--sidebar-width); padding:10px 5px; overflow-x:hidden; }
+
+/* Sidebar toggle uses calc(var(--sidebar-width) - offset) so it follows width */
+.sidebar-toggle{
+  position:fixed; top:60px; left: calc(var(--sidebar-width) - 1px); /* centers toggle along edge */
+  background-color:var(--sidebar-gradient-end); width:18px; height:70px; /* increased size */
+  display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:0 8px 8px 0;
+  box-shadow:2px 0 6px rgba(0,0,0,0.22); z-index:800; transition:left .4s ease, transform .15s ease;
+}
+.sidebar-toggle:hover{ transform:translateX(2px); }
+
+/* Toggle icon */
+.sidebar-toggle-icon{ color:#fff; display:flex; align-items:center; justify-content:center; width:28px; height:28px; }
+.sidebar-toggle-icon svg{ width:24px; height:24px; }
+
+/* Headings */
+.sidebar h2{ text-transform:uppercase; font-size:18px; font-weight:700; color:rgba(255,255,255,0.75);
+  padding-left:10px; margin:20px 0 10px; letter-spacing:1px;
+}
+
+/* Section container */
+.section{ margin-bottom:6px; transition:all .3s ease; position:relative; padding-bottom:4px; }
+.section:not(:last-child)::after{ content:''; position:absolute; bottom:-3px; left:10%; width:80%; height:1px;
+  background:linear-gradient(to right,transparent,rgba(255,255,255,0.08),transparent);
+}
+
+/* Header */
+.section h3{ cursor:pointer; padding:10px 8px; display:flex; align-items:center; gap:10px; font-size:15.5px; font-weight:500; border-radius:8px; transition:all .25s; margin:3px 0; position:relative; }
+.section h3:hover{ background-color:var(--hover-color); transform:translateX(3px); }
+
+/* Inline svg container */
+.section-icon-svg{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; margin-right:6px; color:rgba(255,255,255,0.95); }
+
+/* When collapsed, hide titles */
+.collapsed-sidebar .section-title{ display:none; }
+.collapsed-sidebar .arrow-icon{ display:none; }
+.collapsed-sidebar .section h3{ justify-content:center; padding:12px 5px; margin:5px 0; }
+
+/* Active header */
+.section h3.active{ background-color:var(--active-color); color:var(--text-light); font-weight:700; border-left:4px solid var(--active-border); box-shadow:0 0 10px rgba(255,255,255,0.12); }
+.collapsed-sidebar .section h3.active{ border-left:none; border-radius:50%; padding:12px; width:45px; height:45px; margin:5px auto; display:flex; justify-content:center; align-items:center; }
+
+/* Active indicator dot */
+.section h3.active::after{ content:''; position:absolute; right:30px; top:50%; transform:translateY(-50%); width:8px; height:8px; background-color:var(--active-border); border-radius:50%; box-shadow:0 0 5px var(--active-glow); }
+
+/* Arrow icon (rotates when expanded) */
+.arrow-icon{ margin-left:auto; font-size:12px; transition:transform .25s ease; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.9); }
+.section.expanded .arrow-icon{ transform:rotate(180deg); }
+
+/* Expanded list */
+.expanded-list{ list-style:none; padding-left:15px; margin:0; overflow:hidden; max-height:0; transition:max-height .3s ease, opacity .3s ease; opacity:0; }
+.section.expanded .expanded-list{ max-height:400px; opacity:1; }
+
+/* Items */
+.sidebar ul li{ padding:8px 10px; margin:2px 0; font-size:13px; color:rgba(255,255,255,0.9); display:flex; align-items:center; cursor:pointer; transition:all .18s; border-radius:8px; position:relative; }
+.sidebar ul li:hover{ background-color:rgba(255,255,255,0.08); color:#fff; transform:translateX(3px); }
+
+/* Active list item */
+.sidebar ul li.active-item{ background-color:var(--active-item-color); color:#fff; font-weight:600; transform:translateX(5px); box-shadow:0 0 8px rgba(0,0,0,0.08); border-left:3px solid var(--active-border); padding-left:15px; }
+.sidebar ul li.active-item::before{ content:''; position:absolute; left:0; top:0; height:100%; width:3px; background:linear-gradient(to bottom,var(--primary-pink),var(--primary-purple)); border-radius:3px 0 0 3px; }
+
+/* Scrollbar */
+.sidebar::-webkit-scrollbar{ width:6px; }
+.sidebar::-webkit-scrollbar-thumb{ background-color:rgba(255,255,255,0.3); border-radius:4px; }
+.sidebar::-webkit-scrollbar-track{ background:transparent; }
+
+/* Tooltip for collapsed */
+.collapsed-sidebar .section h3:hover::after{ content:attr(title); position:absolute; left:65px; background-color:rgba(246, 242, 242, 0.75); color:#fff; padding:5px 10px; border-radius:4px; font-size:12px; white-space:nowrap; z-index:1000; }

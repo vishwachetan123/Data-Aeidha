@@ -1,0 +1,483 @@
+/* Chat Button Styles - Enhanced with smart positioning */
+.chat-button {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  border: none;
+  outline: none;
+  /* High z-index to ensure it stays above other elements */
+  z-index: 999999;
+  /* Ensure it's always visible */
+  pointer-events: auto;
+}
+
+.chat-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+}
+
+.chat-button .chat-icon {
+  color: white;
+  font-size: 24px;
+}
+
+.chat-button .chat-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Smart positioning for different page contexts */
+.chat-button.page-data-faq {
+  bottom: 80px; /* Move higher when footer/input areas are present */
+  right: 20px;
+}
+
+.chat-button.page-issue-report {
+  bottom: 40px;
+  right: 20px;
+}
+
+/* Alternative positioning when overlapping with UI elements */
+.chat-button.position-left {
+  right: auto;
+  left: 30px;
+}
+
+.chat-button.position-top {
+  bottom: auto;
+  top: 100px; /* Below typical headers */
+}
+
+/* Chat Container Styles - Enhanced z-index */
+.chat-container {
+  position: fixed;
+  bottom: 100px;
+  right: 30px;
+  width: 350px;
+  height: 500px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  transform: translateY(20px);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid #e1e5e9;
+  /* High z-index to ensure it stays above other elements */
+  z-index: 999998;
+  pointer-events: none;
+}
+
+.chat-container.active {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Expanded chat container */
+.chat-container.expanded {
+  width: 500px;
+  height: 600px;
+  bottom: 50px;
+  right: 50px;
+  z-index: 999999; /* Even higher when expanded */
+}
+
+/* Smart positioning for chat container */
+.chat-container.position-left {
+  right: auto;
+  left: 30px;
+}
+
+.chat-container.position-center {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 50px;
+}
+
+.chat-container.position-center.active {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Page-specific adjustments */
+.chat-container.page-data-faq {
+  bottom: 150px; /* Higher positioning for data FAQ page */
+}
+
+.chat-container.page-issue-report {
+  bottom: 120px;
+  right: 20px;
+}
+
+/* Chat Header */
+.chat-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 15px 20px;
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.expand-button {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.expand-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.close-chat {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.close-chat:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Chat Options */
+.chat-options {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  flex: 1;
+}
+
+.chat-option {
+  padding: 15px;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #f8f9fa;
+}
+
+.chat-option:hover {
+  border-color: #667eea;
+  background: #f0f2ff;
+  transform: translateY(-1px);
+}
+
+.chat-option h4 {
+  margin: 0 0 5px 0;
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chat-option p {
+  margin: 0;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Chat Messages */
+.chat-messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100% - 140px);
+}
+
+.message {
+  padding: 10px 15px;
+  border-radius: 12px;
+  max-width: 80%;
+  word-wrap: break-word;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.user-message {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  align-self: flex-end;
+  margin-left: auto;
+}
+
+.bot-message {
+  background: #f1f3f4;
+  color: #333;
+  align-self: flex-start;
+  margin-right: auto;
+}
+
+/* Typing Indicator */
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.typing-indicator span {
+  width: 6px;
+  height: 6px;
+  background: #999;
+  border-radius: 50%;
+  animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+/* Chat Input */
+.chat-input-container {
+  padding: 15px 20px;
+  border-top: 1px solid #e1e5e9;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: white;
+  border-radius: 0 0 12px 12px;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 10px 15px;
+  border: 1px solid #e1e5e9;
+  border-radius: 20px;
+  outline: none;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.chat-input:focus {
+  border-color: #667eea;
+}
+
+.send-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.send-button:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
+.send-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Collision Detection and Smart Repositioning */
+.chat-button.collision-detected {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
+  }
+  50% {
+    box-shadow: 0 6px 25px rgba(255, 107, 107, 0.8);
+  }
+  100% {
+    box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
+  }
+}
+
+/* Responsive Design with enhanced mobile handling */
+@media (max-width: 768px) {
+  .chat-button {
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    z-index: 999999;
+  }
+
+  /* Mobile-specific positioning adjustments */
+  .chat-button.mobile-keyboard-open {
+    bottom: 320px; /* Adjust when mobile keyboard is open */
+  }
+
+  .chat-container {
+    bottom: 80px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    height: 400px;
+    z-index: 999998;
+  }
+
+  .chat-container.expanded {
+    width: auto;
+    height: 70vh;
+    bottom: 80px;
+    right: 10px;
+    left: 10px;
+    max-height: 500px;
+  }
+
+  .chat-container.mobile-keyboard-open {
+    height: 50vh;
+    bottom: 320px;
+  }
+
+  .chat-header {
+    padding: 12px 15px;
+  }
+
+  .chat-header h3 {
+    font-size: 14px;
+  }
+
+  .chat-options {
+    padding: 15px;
+  }
+
+  .chat-messages {
+    padding: 15px;
+  }
+
+  .chat-input-container {
+    padding: 12px 15px;
+  }
+}
+
+/* Viewport-specific adjustments */
+@media (max-height: 600px) {
+  .chat-container {
+    height: 300px;
+  }
+  
+  .chat-container.expanded {
+    height: 400px;
+  }
+}
+
+/* Ensure visibility over all content with failsafe */
+.chat-button,
+.chat-container {
+  pointer-events: auto !important;
+  position: fixed !important;
+}
+
+/* Prevent body scroll when chat is open on mobile */
+body.chat-open {
+  overflow: hidden;
+}
+
+/* Animation for better UX */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-container.active {
+  animation: fadeInUp 0.3s ease;
+}
+
+/* Backdrop for mobile when chat is open */
+.chat-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 999997;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.chat-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Hide chat button when printing */
+@media print {
+  .chat-button,
+  .chat-container {
+    display: none !important;
+  }
+}
+

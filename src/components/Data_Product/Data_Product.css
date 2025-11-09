@@ -1,0 +1,50 @@
+:root { --hj-chrome: 220px; }
+*,*::before,*::after{ box-sizing: border-box; }
+.hj-root{ padding:24px; background:linear-gradient(180deg,#f7fbff,#ffffff); min-height:100dvh; width:100%; box-sizing:border-box; display:flex; flex-direction:column; gap:16px; }
+.hj-header{ width:100%; display:flex; justify-content:space-between; align-items:center; padding:0 8px; }
+.hj-header h3{ margin:0; color:#1f2937; font-weight:600; }
+.hj-actions button{ margin-left:8px; padding:6px 12px; border:1px solid #e5e7eb; border-radius:8px; background:#fff; font-size:14px; cursor:pointer; outline:none; }
+.hj-actions button:focus{ box-shadow:0 0 0 3px rgba(2,132,199,0.14); }
+
+.hj-body{ display:grid; grid-template-columns: 1fr 360px; gap:16px; align-items:start; }
+@media (max-width: 1100px){ .hj-body{ grid-template-columns: 1fr; } }
+
+.hj-canvas{ position:relative; width:100%; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:inset 0 0 0 1px rgba(0,0,0,0.03); min-height:420px; height:calc(100dvh - var(--hj-chrome)); max-height:calc(100dvh - var(--hj-chrome)); overflow:hidden; }
+.hj-svg{ position:absolute; inset:0; width:100%; height:100%; }
+.hj-node{ position:absolute; user-select:none; touch-action:none; }
+.hj-node.selected svg polygon{ stroke:#0ea5e9 !important; stroke-width:3 !important; filter: drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 0 10px rgba(14,165,233,.35)); }
+.hj-pill{ position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; background:#fff; border-radius:8px; padding:6px 10px; box-shadow:0 1px 2px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.04); display:inline-flex; align-items:center; gap:8px; z-index:40; }
+.hj-pill-text{ max-width:260px; font-size:12px; color:#374151; font-weight:600; overflow:hidden; text-overflow:ellipsis; }
+.hj-pill-actions button{ border:none; background:transparent; cursor:pointer; padding:2px 4px; }
+
+/* Right panel */
+.hj-panel{ background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:inset 0 0 0 1px rgba(0,0,0,0.03); padding:12px; position:relative; }
+.hj-panel h4{ margin:0 0 6px; }
+.hj-kv{ display:grid; grid-template-columns: 120px 1fr; gap:6px 8px; font-size:13px; margin-bottom:10px; }
+.hj-kv .k{ color:#6b7280; }
+.hj-kv .v{ color:#111827; }
+.hj-table{ width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+.hj-table th, .hj-table td{ border:1px solid #e5e7eb; padding:6px 8px; text-align:left; }
+.hj-table thead{ background:#f8fafc; }
+.hj-panel .small{ font-size:11px; color:#6b7280; }
+
+/* Modal */
+.hj-modal-backdrop{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.3); z-index:9999; -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.hj-modal{ width:min(680px, 94vw); max-height:85dvh; overflow:auto; background:#fff; border-radius:12px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.15); animation: fadeIn .25s ease; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+.hj-modal-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.hj-modal-title{ font-size:14px; font-weight:600; }
+.hj-modal-sub{ font-size:12px; color:#6b7280; }
+.hj-modal-label{ font-size:12px; color:#4b5563; margin:6px 0; }
+.hj-modal-list{ max-height:140px; overflow:auto; }
+.hj-row{ display:flex; align-items:center; gap:8px; font-size:13px; margin:2px 0; }
+.hj-input, .hj-select{ width:100%; border:1px solid #e5e7eb; border-radius:6px; padding:6px 8px; font-size:13px; margin:8px 0; background:#fff; }
+.hj-modal-actions{ display:flex; justify-content:flex-end; gap:8px; }
+.hj-modal-actions button{ padding:6px 12px; border-radius:8px; border:1px solid #e5e7eb; background:#fff; }
+.hj-primary{ background:#0284c7; color:#fff; border-color:#0284c7; min-width:100px; }
+.hj-join-types{ display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 4px; }
+.hj-chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid #e5e7eb; border-radius:999px; padding:6px 10px; cursor:pointer; user-select:none; }
+.hj-chip.active{ border-color:#0284c7; background:#e0f2fe; }
+.hj-chip svg{ width:18px; height:18px; }
+.hj-pair-row{ display:grid; grid-template-columns: 1fr 24px 1fr auto; gap:8px; align-items:center; }
+.hj-muted{ color:#6b7280; font-size:12px; }

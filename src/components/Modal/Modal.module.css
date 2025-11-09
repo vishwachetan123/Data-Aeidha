@@ -1,0 +1,11 @@
+.backdrop {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.3); backdrop-filter: blur(1px); z-index: var(--z-modal);
+}
+.modal {
+  width: min(540px, 92vw); max-height: 85dvh; overflow: auto;
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  border-radius: var(--rad-12); box-shadow: var(--shadow-lg); padding: 16px;
+}
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.title { font-weight: 600; }

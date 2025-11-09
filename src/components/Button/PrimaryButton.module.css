@@ -1,0 +1,5 @@
+.btn {
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent);
+  background: var(--accent); color: white;
+}
+.btn:disabled { opacity: .6; cursor: not-allowed; }

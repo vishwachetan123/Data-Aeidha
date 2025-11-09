@@ -1,0 +1,6 @@
+.u-flex { display: flex; } .u-col { display: flex; flex-direction: column; }
+.u-center { display: flex; align-items: center; justify-content: center; }
+.u-gap-8 { gap: var(--sp-8); } .u-gap-16 { gap: var(--sp-16); }
+.u-scroll { overflow: auto; } .u-hidden { display: none !important; } .u-muted { color: var(--text-secondary); }
+.mt-16 { margin-top: var(--sp-16); } .mb-16 { margin-bottom: var(--sp-16); }
+.w-full { width: 100%; }
