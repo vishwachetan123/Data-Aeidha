@@ -10,11 +10,12 @@
   --accent-2:#60a5fa;
 }
 
-html{scroll-behavior:smooth;}
+html{scroll-behavior:smooth; height: 100%;}
 *{box-sizing:border-box;}
-body{margin:0;}
-.a4-root{background:var(--bg); color:var(--text);}
-.a4-wrap{width:min(1240px, calc(100% - 32px)); margin:0 auto;}
+body{margin:0; height: 100%;}
+#root{height: 100%;}
+.a4-root{background:var(--bg); color:var(--text); min-height: 100vh; height: 100%; overflow-y: auto; display: flex; flex-direction: column;}
+.a4-wrap{width:min(1240px, calc(100% - 32px)); margin: inherit;}
 
 /* sub nav */
 .a4-subnav{padding:10px 0 0; display:flex; gap:12px; flex-wrap:wrap;}
@@ -23,7 +24,7 @@ body{margin:0;}
 
 /* hero */
 .a4-hero{padding:40px 0 12px; background:radial-gradient(900px 420px at 60% -10%, rgba(37,99,235,.12), transparent 50%);}
-.a4-hero-grid{display:grid; gap:24px; align-items:center; grid-template-columns:1fr;}
+.a4-hero-grid{display:grid; gap:24px; align-items:center; grid-template-columns:1fr; margin-left: inherit;}
 @media(min-width:980px){.a4-hero-grid{grid-template-columns:1.05fr .95fr;}}
 .a4-eyebrow{color:var(--accent); font-weight:600; margin:0 0 8px;}
 .a4-h1{font-size:clamp(28px,4vw,42px); margin:0 0 14px;}
@@ -46,7 +47,7 @@ body{margin:0;}
 .a4-o4{right:14%; bottom:18%;}
 
 /* section */
-.a4-section{padding:clamp(44px,6vw,80px) 0; border-top:1px solid var(--line); background:linear-gradient(180deg, rgba(2,8,23,.02), transparent 40%);}
+.a4-section{padding:clamp(44px,6vw,80px) 0; border-top:1px solid var(--line); background:linear-gradient(180deg, rgba(2,8,23,.02), transparent 40%); flex: 1 0 auto;}
 .a4-section.alt{background:linear-gradient(180deg, rgba(96,165,250,.10), rgba(96,165,250,.03));}
 .a4-h2{font-size:clamp(22px,3vw,32px); margin:0 0 16px;}
 
@@ -103,4 +104,4 @@ body{margin:0;}
 .a4-code{background:#0b1220; color:#e5e7eb; padding:12px; border-radius:12px; overflow:auto; border:1px solid #1f2937;}
 
 /* accessibility */
-.sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+.sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}  

@@ -4,26 +4,167 @@
   --active-item-color:rgba(255,255,255,0.15); --active-border:#f5d6ff; --active-glow:rgba(255,255,255,0.8);
 }
 
-/* Base container - we use a CSS var for width so toggle can follow */
-.sidebar{
-  height:100vh; background:linear-gradient(to bottom,var(--sidebar-gradient-start),var(--sidebar-gradient-end));
-  color:var(--text-light); position:fixed; left:0; top:0; display:flex; flex-direction:column; overflow-y:auto;
-  scrollbar-width:thin; scrollbar-color:rgba(255,255,255,0.3) transparent; box-shadow:4px 0 10px rgba(0,0,0,0.1);
-  z-index:1; transition:all .4s ease; margin-top:55px;
+/* Fixed sidebar container */
+.sidebar {
+  height: calc(100vh - 56px); /* Viewport height minus header */
+  background: linear-gradient(to bottom, var(--sidebar-gradient-start), var(--sidebar-gradient-end));
+  color: var(--text-light);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.3) transparent;
+  box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+  width: 220px;
+  padding-top: 10px;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
 }
 
-/* Set sidebar width values via classes (CSS variable used by toggle) */
-.expanded-sidebar{ --sidebar-width: 212px; width: var(--sidebar-width); padding:10px; }
-.collapsed-sidebar{ --sidebar-width: 60px; width: var(--sidebar-width); padding:10px 5px; overflow-x:hidden; }
-
-/* Sidebar toggle uses calc(var(--sidebar-width) - offset) so it follows width */
-.sidebar-toggle{
-  position:fixed; top:60px; left: calc(var(--sidebar-width) - 1px); /* centers toggle along edge */
-  background-color:var(--sidebar-gradient-end); width:18px; height:70px; /* increased size */
-  display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:0 8px 8px 0;
-  box-shadow:2px 0 6px rgba(0,0,0,0.22); z-index:800; transition:left .4s ease, transform .15s ease;
+/* Sidebar header */
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 15px 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.sidebar-toggle:hover{ transform:translateX(2px); }
+
+.sidebar-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.3s ease;
+}
+
+.sidebar-header h3.collapsed {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+/* Toggle button */
+.sidebar-toggle {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+  background-color: var(--hover-color);
+  color: white;
+}
+
+/* Sidebar content container */
+.sidebar-content {
+  width: 100%;
+  padding: 0 10px;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+/* Collapsed state */
+.sidebar.collapsed {
+  width: 60px;
+  overflow: hidden;
+}
+
+.sidebar.collapsed .section h3 {
+  justify-content: center;
+  padding: 10px 4px;
+  margin: 4px 0;
+}
+
+.sidebar.collapsed .section-icon-svg {
+  margin-right: 0;
+}
+
+.sidebar.collapsed .section h3.active {
+  border-left: none;
+  border-radius: 50%;
+  padding: 10px;
+  width: 40px;
+  height: 40px;
+  margin: 4px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sidebar.collapsed .sidebar-content {
+  padding: 0 5px;
+}
+
+.sidebar.collapsed .sidebar-toggle {
+  margin-left: 0;
+}
+
+.sidebar.collapsed .section-title,
+.sidebar.collapsed .section-menu-item-text,
+.sidebar.collapsed .arrow-icon {
+  display: none;
+}
+
+.sidebar.collapsed .section-icon {
+  margin-right: 0;
+}
+
+.sidebar.collapsed .section {
+  padding: 8px 0;
+}
+
+/* Sidebar menu items */
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-menu-item {
+  padding: 8px 12px;
+  margin: 4px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.sidebar-menu-item:hover {
+  background-color: var(--hover-color);
+}
+
+.sidebar-menu-item.active {
+  background-color: var(--active-item-color);
+  border-left: 3px solid var(--active-border);
+  font-weight: 500;
+}
+
+/* Show the toggle button */
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  opacity: 0.7;
+}
+
+.sidebar-toggle:hover {
+  background-color: var(--hover-color);
+  opacity: 1;
+}
 
 /* Toggle icon */
 .sidebar-toggle-icon{ color:#fff; display:flex; align-items:center; justify-content:center; width:28px; height:28px; }

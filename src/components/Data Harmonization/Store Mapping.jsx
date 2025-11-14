@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import "./StoreMapping.css";
 
 const StoreMapping = ({ onClose }) => {
-  const [activeTab, setActiveTab] = useState("MAPPING");
-  const [activeMappingSubTab, setActiveMappingSubTab] = useState("KEY_BASED");
+  const [activeTab, setActiveTab] = useState(null);
+  const [activeMappingSubTab, setActiveMappingSubTab] = useState(null);
   const [columnType, setColumnType] = useState("Numerical");
   const [planoColumn, setPlanoColumn] = useState("Unnamed: 0");
   const [siteColumn, setSiteColumn] = useState("Unnamed: 0");

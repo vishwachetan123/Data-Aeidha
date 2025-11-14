@@ -654,8 +654,13 @@ const DataProfilingTabs = ({ onClose }) => {
     <Box sx={{ 
       p: { xs: 2, md: 4 }, 
       background: theme.palette.background.default,
-      minHeight: '100vh'
+      minHeight: '100vh',
+      height: '100vh',
+      overflow: 'hidden',
+      display: 'flex',
+      flexDirection: 'column'
     }}>
+      <Box sx={{ overflowY: 'auto', flex: 1 }}>
       <Paper 
         elevation={0} 
         sx={{ 
@@ -1097,7 +1102,7 @@ const DataProfilingTabs = ({ onClose }) => {
       {/* Summary Tab */}
       <TabPanel value={tab} index={0}>
         <Grid container spacing={3}>
-          {/* Dataset Overview */}
+          {/* Dataset Overview and Data Types Distribution */}
           <Grid item xs={12}>
             <Card sx={{ mb: 3 }}>
               <CardContent>
@@ -1139,11 +1144,9 @@ const DataProfilingTabs = ({ onClose }) => {
                 </Grid>
               </CardContent>
             </Card>
-          </Grid>
-          
-          {/* Data Types Distribution */}
-          <Grid item xs={12} md={6}>
-            <Card sx={{ height: '100%' }}>
+            
+            {/* Data Types Distribution */}
+            <Card sx={{ mb: 3 }}>
               <CardContent>
                 <Typography variant="h6" gutterBottom fontWeight="bold">
                   Data Types Distribution
@@ -1172,11 +1175,9 @@ const DataProfilingTabs = ({ onClose }) => {
                 </Box>
               </CardContent>
             </Card>
-          </Grid>
-          
-          {/* Memory Usage */}
-          <Grid item xs={12} md={6}>
-            <Card sx={{ height: '100%' }}>
+            
+            {/* Memory Usage - Moved to be below Data Types Distribution */}
+            <Card sx={{ mb: 3 }}>
               <CardContent>
                 <Typography variant="h6" gutterBottom fontWeight="bold">
                   Memory Usage
@@ -2415,8 +2416,8 @@ const DataProfilingTabs = ({ onClose }) => {
         </Grid>
       </TabPanel>
     </Box>
+  </Box>
   );
 };
 
 export default DataProfilingTabs;
- 

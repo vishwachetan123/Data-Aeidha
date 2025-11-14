@@ -1,0 +1,218 @@
+/* ───────────────────────────────
+   🧭 Pipeline Canvas Base
+─────────────────────────────── */
+.pipeline-canvas {
+  width: 100%;
+  height: 100%;
+  background-color: #f8f9fa;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+}
+
+/* ───────────────────────────────
+   🧩 React Flow Node Base
+─────────────────────────────── */
+.react-flow__node {
+  cursor: grab;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  user-select: none;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.react-flow__node:active {
+  cursor: grabbing;
+}
+
+/* Hex Node Base Styles */
+.hj-node {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* ───────────────────────────────
+   💡 Selected Node Glow (FINAL)
+─────────────────────────────── */
+.hj-node.selected svg polygon {
+  stroke: #0ea5e9 !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0))
+          drop-shadow(0 0 10px rgba(14, 165, 233, 0.35));
+  transition: all 0.25s ease;
+}
+
+/* Optional smooth transition for normal state */
+.hj-node svg polygon {
+  transition: stroke 0.25s ease, filter 0.25s ease;
+}
+
+/* ───────────────────────────────
+   ⬢ Hexagon Node Styling
+─────────────────────────────── */
+.hex-node {
+  position: relative;
+  width: 140px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ───────────────────────────────
+   ⬟ Pentagon Node Styling
+─────────────────────────────── */
+.pentagon-node {
+  position: relative;
+  width: 180px;
+  height: 110px;
+  background-color: white;
+  clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+  border: 2px solid #0284c7;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: 0.25s ease;
+}
+
+.pentagon-node:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ───────────────────────────────
+   🔌 Handle (Connection Points)
+─────────────────────────────── */
+.react-flow__handle {
+  width: 12px !important;
+  height: 12px !important;
+  background-color: #0284c7 !important;
+  border: 2px solid white !important;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+/* ───────────────────────────────
+   ⚙️ Edge Styling
+─────────────────────────────── */
+.react-flow__edge-path {
+  stroke: #000 !important;
+  stroke-width: 2 !important;
+}
+
+/* ───────────────────────────────
+   🗺️ MiniMap Node Styles
+─────────────────────────────── */
+.react-flow__minimap-node {
+  fill: #e0f2fe !important;
+  stroke: #0284c7 !important;
+  stroke-width: 1.5 !important;
+}
+
+/* ───────────────────────────────
+   🩶 Background Grid
+─────────────────────────────── */
+.react-flow__background {
+  background-color: #f9fafb !important;
+}
+
+/* ───────────────────────────────
+   🗑️ Clear All Button
+─────────────────────────────── */
+.clear-all-panel .MuiButton-root {
+  background-color: #fff !important;
+  border: 2px solid #ef4444 !important;
+  color: #ef4444 !important;
+  font-weight: 600;
+  text-transform: none;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+}
+
+.clear-all-panel .MuiButton-root:hover {
+  background-color: #fef2f2 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ───────────────────────────────
+   ⚙️ Misc Fixes
+─────────────────────────────── */
+.react-flow__node,
+.react-flow__renderer,
+.react-flow__viewport {
+  overflow: visible;
+}
+
+.pentagon-node:focus {
+  outline: none;
+}
+/* ==== Glow & Highlight for Selected Hex Nodes ==== */
+.hj-node.selected svg polygon {
+  stroke: #0ea5e9 !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0))
+          drop-shadow(0 0 10px rgba(14, 165, 233, 0.35));
+}
+/* ==== Glow & Highlight for Selected Hex Nodes ==== */
+.hj-node.selected svg polygon {
+  stroke: #0ea5e9 !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 10px rgba(14, 165, 233, 0.35));
+}
+
+.react-flow__edge-interaction {
+  stroke: transparent !important;
+  stroke-width: 16px !important;
+  stroke-dasharray: none !important;
+  animation: none !important;
+}
+
+/* Visible edge path — ensure no curves */
+.react-flow__edge-path {
+  stroke: #000 !important;
+  stroke-width: 2 !important;
+  fill: none !important;
+  stroke-dasharray: none !important;
+  animation: none !important;
+}
+/* 🔥 FORCE STRAIGHT DRAG LINE */
+.react-flow__connection-path {
+  stroke: #000 !important;
+  stroke-width: 2 !important;
+  fill: none !important;
+  stroke-dasharray: none !important;
+  animation: none !important;
+}
+
+/* 🔥 FIX invisible/bent edge-interaction path */
+.react-flow__edge-interaction {
+  stroke-opacity: 0 !important;
+  fill: none !important;
+}
+
+/* 🔥 REMOVE CURVED PREVIEW (Q PATHS) */
+.react-flow__edge-path {
+  stroke-linecap: butt !important;
+  stroke-linejoin: miter !important;
+}
+/* Force react-flow connection preview to be straight */
+.react-flow__connection-path {
+  d: path("M 0 0 L 1 1") !important;
+}
+
+/* Remove quadratic curve bend */
+.react-flow__edge-path {
+  stroke-linecap: round !important;
+}

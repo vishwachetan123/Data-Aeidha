@@ -1,6 +1,7 @@
 // src/app/App.jsx
 import React, { useState, createElement } from "react";
 import { DataSelectionProvider } from "../contexts/DataSelectionContext";
+import { PipelineProvider } from "../contexts/PipelineContext";
 import HomeLanding from "../screens/Home_Landing/HomeLanding.jsx";
 import AppShell from "./layout/AppShell.jsx";
 import Dashboard from "../screens/Dashboard/Dashboard.jsx";
@@ -10,7 +11,7 @@ import InputDQChecks from "../components/Data_Quality/InputDQChecks.jsx";
 import DataProduct from "../components/Data_Product/Data_Product.jsx";
 import ConnectionCheck from "../screens/Connection/Connection_Check.jsx";
 import DataProfile from "../screens/Data_Profiling/DataProfile.jsx";
-import DataClean from "../screens/Data_Cleaning/Data_Clean.jsx";
+import AIEDHADataPipelineBuilder from "../screens/Data_Cleaning/Data_Clean";
 import DataInsights from "../components/Data_Quality/DataInsights";
 import PotentialIssues from "../components/Data_Quality/PotentialIssues";
 import IssueReport from "../components/Data_Quality/IssueReport";
@@ -22,16 +23,18 @@ import DataFlow from "../components/Data Flow/DataFlow";
 import ErrorBoundary from "../components/ErrorBoundary/ErrorBoundary";
 import ChatBot from "../components/Chat Bot/ChatBot";
 import Cbutton from "../components/cbutton/Cbutton";
-// import ProductScoping from "../components/RGM/product_scope";
-import ProductScoping from "../components/RGM/ProductScopingTest";
+import ProductScoping from "../components/RGM/product_scope";
+// import ProductScoping from "../components/RGM/ProductScopingTest";
 import PreModelling from "../components/pre modelling/pre_modelling";
 
 export default function App() {
   const [active, setActive] = useState("home");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  // Sidebar state
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const toggleSidebar = () => setSidebarOpen(v => !v);
+  // Toggle sidebar collapsed state
+  const toggleSidebar = () => {
+    setSidebarCollapsed(!sidebarCollapsed);
+  };
 
   // Smooth scroll helper
   const scrollToId = (id) => {
@@ -76,7 +79,7 @@ export default function App() {
         return createElement("div", { style: { padding: 16 } }, "Harmonize screen");
 
       case "DataClean":
-        return createElement(DataClean, { onClose: () => setActive("home") });
+        return createElement(AIEDHADataPipelineBuilder, { onClose: () => setActive("home") });
 
       case "DataProfile":
         return createElement(DataProfile, { onClose: () => setActive("home") });
@@ -133,56 +136,84 @@ export default function App() {
     }
   };
 
-  const header = createElement(TopNavigator, {
-    items: [
-      { key: "home", label: "Home" },
-      { key: "framework", label: "Framework" },
-      { key: "executive", label: "Executive Summary" },
-      { key: "harmonize", label: "Harmonize" },
-    ],
-    activeKey: active,
-    onChange: handleTopNavChange,
-    onPrev: () => window.history.back(),
-    onNext: () => window.history.forward(),
-    onLogout: () => console.log("Logout"),
-    user: { name: "Aralikatti, Devaraj" },
-    onToggleSidebar: toggleSidebar,
-    isSidebarOpen: sidebarOpen,
-  });
-
+  const handleSidebarChange = (key) => {
+    // Map sidebar item keys to their corresponding route keys
+    const routeMap = {
+      dataFaq: 'chatBot',
+      dataProfile: 'DataProfile',
+      dataQuality: 'InputDQChecks',
+      dataInsights: 'dataInsights',
+      potentialIssues: 'potentialIssues',
+      issueReport: 'issueReport',
+      DataClean: 'DataClean',
+      storeMapping: 'storeMapping',
+      productMapping: 'productMapping',
+      outputQCChecks: 'outputQCChecks',
+      dataGovernanceReport: 'dataGovernanceReport',
+      dataFlow: 'dataFlow',
+      dataMarket: 'dataProduct',
+      chatBot: 'chatBot',
+      productScoping: 'productScope',
+      preModelling: 'preModelling',
+      connectionCheck: 'connectionCheck'
+    };
+    
+    console.log('Sidebar item clicked:', key, 'Mapped to route:', routeMap[key] || key);
+    setActive(routeMap[key] || key);
+  };
   return (
-    <DataSelectionProvider>
-      {createElement(
-        AppShell,
-        {
-          headerSlot: header,
-          sidebarCollapsed: !sidebarOpen,
-          sidebarSlot: createElement(Sidebar, {
-            activeKey: active,
-            onSelect: setActive,
-            collapsed: !sidebarOpen,
-            onToggleCollapse: toggleSidebar,
-            onSelectInputDQChecks: () => setActive("InputDQChecks"),
-            onSelectDataProfile: () => setActive("DataProfile"),
-            onSelectDataInsights: () => setActive("dataInsights"),
-            onSelectPotentialIssues: () => setActive("potentialIssues"),
-            onSelectIssueReport: () => setActive("issueReport"),
-            onSelectDataMarket: () => setActive("dataProduct"),
-            onSelectConnectionCheck: () => setActive("connectionCheck"),
-            onSelectStoreMapping: () => setActive("storeMapping"),
-            onSelectProductMapping: () => setActive("productMapping"),
-            onSelectOutputQCChecks: () => setActive("outputQCChecks"),
-            onSelectDataGovernanceReport: () => setActive("dataGovernanceReport"),
-            onSelectDataFlow: () => setActive("dataFlow"),
-            onSelectDataFaq: () => setActive("chatBot"),
-            onSelectDataClean: () => setActive("DataClean"),
-            onSelectProductScoping: () => setActive("productScope"),
-            onSelectPreModelling: () => setActive("preModelling"),
-          }),
-        },
-        renderContent()
-      )}
-      <Cbutton />
-    </DataSelectionProvider>
+    <div className="app">
+      <DataSelectionProvider>
+        <PipelineProvider>
+          <AppShell
+            headerSlot={
+              <TopNavigator 
+                items={[
+                  { key: "home", label: "Home" },
+                  { key: "framework", label: "Framework" },
+                  { key: "executive", label: "Executive Summary" },
+                  { key: "harmonize", label: "Harmonize" },
+                ]}
+                activeKey={active}
+                onChange={handleTopNavChange}
+                onPrev={() => window.history.back()}
+                onNext={() => window.history.forward()}
+                onLogout={() => console.log("Logout")}
+                user={{ name: "Aralikatti, Devaraj" }}
+                onToggleSidebar={toggleSidebar}
+                sidebarCollapsed={sidebarCollapsed}
+              />
+            }
+            sidebarSlot={
+              <Sidebar
+                activePage={active}
+                onSelectDataFaq={() => handleSidebarChange("dataFaq")}
+                onSelectDataProfile={() => handleSidebarChange("dataProfile")}
+                onSelectInputDQChecks={() => handleSidebarChange("dataQuality")}
+                onSelectIssueReport={() => handleSidebarChange("issueReport")}
+                onSelectOutputQCChecks={() => handleSidebarChange("outputQCChecks")}
+                onSelectDataGovernanceReport={() => handleSidebarChange("dataGovernanceReport")}
+                onSelectPotentialIssues={() => handleSidebarChange("potentialIssues")}
+                onSelectDataInsights={() => handleSidebarChange("dataInsights")}
+                onSelectProductMapping={() => handleSidebarChange("productMapping")}
+                onSelectStoreMapping={() => handleSidebarChange("storeMapping")}
+                onSelectDataFlow={() => handleSidebarChange("dataFlow")}
+                onSelectProductScoping={() => handleSidebarChange("productScoping")}
+                onSelectPreModelling={() => handleSidebarChange("preModelling")}
+                onSelectDataMarket={() => handleSidebarChange("dataMarket")}
+                onSelectConnectionCheck={() => handleSidebarChange("connectionCheck")}
+                onSelectDataClean={() => handleSidebarChange("DataClean")}
+                collapsed={sidebarCollapsed}
+                onToggleCollapse={toggleSidebar}
+              />
+            }
+            sidebarCollapsed={sidebarCollapsed}
+          >
+            {renderContent()}
+            <Cbutton />
+          </AppShell>
+        </PipelineProvider>
+      </DataSelectionProvider>
+    </div>
   );
 }

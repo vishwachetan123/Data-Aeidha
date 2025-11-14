@@ -16,7 +16,7 @@ export default function AppShell({
       className: cx(
         "app-shell",
         styles.root,
-        sidebarCollapsed ? styles.collapsed : ""
+        sidebarCollapsed ? `${styles.collapsed} sidebar-collapsed` : ""
       )
     },
     // Header

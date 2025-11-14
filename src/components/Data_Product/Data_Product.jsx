@@ -351,7 +351,7 @@ export default function HexagonJoinerPlain(){
           e("select", { className:"hj-select", value:pair.a, onChange:(ev)=>updatePair(idx,"a",ev.target.value) }, (tables[joinModal.from]?.columns||[]).map(c=> e("option", { key:c, value:c }, c)) ),
           e("span", { className:"hj-muted", style:{textAlign:"center" }, }, "↔"),
           e("select", { className:"hj-select", value:pair.b, onChange:(ev)=>updatePair(idx,"b",ev.target.value) }, (tables[joinModal.to]?.columns||[]).map(c=> e("option", { key:c, value:c }, c)) ),
-          e("button", { onClick: ()=>removePair(idx), title:"Remove" }, "🗑")
+          e("button", { onClick: ()=>removePair(idx), title:"Remove" })
         )),
         e("button", { onClick: addPair }, "+ Add column pair"),
         e("input", { className: "hj-input", placeholder: "Joined product name (optional)", value: joinModal.name||"", onChange: (ev)=> setJoinModal(p=>({...p, name:ev.target.value})) }),

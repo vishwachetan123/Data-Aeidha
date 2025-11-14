@@ -8,15 +8,18 @@ body, html {
 }
 
 .app-container {
-  width: 1375px;
+  width: 90%;
+  max-width: 1150px;
   margin: 30px auto;
   padding: 20px 40px;
   background: #fffefb;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   border-radius: 12px;
-  margin-left: -100px;
   max-height: 80vh;
   overflow-y: auto;
+  margin-left: 0;
+  padding-left: 60px; /* Add left padding to account for sidebar */
+  box-sizing: border-box;
 }
 
 /* Tab Selector */
@@ -24,6 +27,7 @@ body, html {
   display: flex;
   justify-content: center;
   margin-bottom: 30px;
+  margin-top: 75px;
 }
 .tab-selector button {
   margin: 0 15px;

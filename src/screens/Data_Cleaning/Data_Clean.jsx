@@ -1,30 +1,60 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import "./Data_Clean.css";
-/*
-  AIEDHA Pipeline Builder — Hex Canvas Edition (Bugfix + Tests)
-  -------------------------------------------------------------
-  Fixes applied
-  - Fixed unterminated string constants in multiple places
-    • HexCSS <style> string closed correctly
-    • escapeQuotes / escapeBackslashes escaping corrected
-    • codeToNotebookJson: split on "\n" not a broken literal
-    • generateCode: join with "\n"
-    • Spark read_csv template uses real newlines, not stray backslashes
-    • Copy-with-footer uses "\n\n" inside string, not a broken multi-line literal
-  - Added lightweight runtime tests (no deps) to catch regressions
-  - Kept UX: 100 ops, dual filters, hex nodes, .ipynb export, full-screen
+import { applyNodeChanges, applyEdgeChanges, addEdge, ReactFlowProvider } from 'reactflow';
+import 'reactflow/dist/style.css';
+import PipelineCanvas from "../../components/Pipeline/PipelineCanvas";
+import OperationDetailsPanel from "./components/OperationDetailsPanel";
+import { usePipeline } from "../../contexts/PipelineContext";
 
-  If anything still feels off, tell me the exact expected behavior and I’ll align.
-*/
+/* MUI */
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Checkbox,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  FormControl,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Paper,
+  Select,
+  Tab,
+  Tabs,
+  TextField,
+  Tooltip,
+  Typography,
+  useTheme,
+  Switch,
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import DownloadIcon from "@mui/icons-material/Download";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import CodeIcon from "@mui/icons-material/Code";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
+import EditIcon from "@mui/icons-material/Edit";
+import ZoomInIcon from "@mui/icons-material/ZoomIn";
+import ZoomOutIcon from "@mui/icons-material/ZoomOut";
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
+import FileCopyIcon from "@mui/icons-material/FileCopy";
 
-// ------------------------------ Data Model ---------------------------------
+/* --------------------------- Mock data -------------------------- */
 const STARTER_DATASETS = [
   { id: "df", label: "df (primary)" },
   { id: "other", label: "other (secondary)" },
   { id: "df2", label: "df2 (union/join demo)" },
 ];
 
-// Categories and subtypes for filtering
 const CATEGORIES = [
   { id: "io", label: "I/O", sub: ["Files", "Tables", "Cloud"] },
   { id: "clean", label: "Clean", sub: ["Nulls", "Duplicates", "Outliers", "Strings"] },
@@ -34,102 +64,49 @@ const CATEGORIES = [
   { id: "utility", label: "Utility", sub: ["Sample", "Repartition", "Cache"] },
 ];
 
-// --- Operation Catalog: core definitions ----------------------------------
-// Each op: id, category, subtype, label, description, params, toPandas, toSpark
-const CORE_OPS = [
+/* Helper functions */
+function csvToList(csv) {
+  if (!csv) return "";
+  return csv
+    .split(",")
+    .map((c) => c.trim())
+    .filter(Boolean)
+    .map((c) => `'${c}'`)
+    .join(", ");
+}
+
+function jsonOrString(v) {
+  if (v == null) return "None";
+  if (!isNaN(Number(v))) return v;
+  if ((v.startsWith && v.startsWith("[") && v.endsWith && v.endsWith("]")) || (v.startsWith && v.startsWith("{") && v.endsWith && v.endsWith("}"))) return v;
+  return `'${escapeQuotes(v)}'`;
+}
+
+function escapeQuotes(s = "") {
+  return String(s).replaceAll('"', '\\"');
+}
+
+function escapeBackslashes(s = "") {
+  return String(s).replaceAll("\\", "\\\\");
+}
+
+/* Core operations */
+const OP_DEFINITIONS = [
   {
     id: "read_csv",
     category: "io",
     subtype: "Files",
     label: "Read CSV",
-    description: "Load a CSV as the initial dataframe.",
     params: [
       { key: "path", label: "Path", type: "text", placeholder: "input.csv" },
       { key: "header", label: "Header present", type: "checkbox", default: true },
       { key: "inferSchema", label: "Infer schema", type: "checkbox", default: true },
     ],
-    toPandas: (p) => [
-      "import pandas as pd",
-      `df = pd.read_csv("${p.path || "input.csv"}")`,
-    ],
+    toPandas: (p) => [`import pandas as pd`, `df = pd.read_csv("${p.path || "input.csv"}")`],
     toSpark: (p) => [
-      "from pyspark.sql import SparkSession, functions as F, types as T, Window",
-      "spark = SparkSession.builder.getOrCreate()",
+      'from pyspark.sql import SparkSession, functions as F, types as T, Window',
+      'spark = SparkSession.builder.getOrCreate()',
       `df = spark.read.format("csv")\n  .option("header", ${p.header ? "True" : "False"})\n  .option("inferSchema", ${p.inferSchema ? "True" : "False"})\n  .load("${p.path || "input.csv"}")`,
-    ],
-  },
-  {
-    id: "drop_duplicates",
-    category: "clean",
-    subtype: "Duplicates",
-    label: "Drop Duplicates",
-    description: "Remove duplicate rows optionally by subset columns.",
-    params: [
-      { key: "subset", label: "Subset columns (comma)", type: "text", placeholder: "colA,colB" },
-      { key: "keep", label: "Keep (first,last,False)", type: "select", options: ["first", "last", "False"], default: "first" },
-    ],
-    toPandas: (p) => [
-      p.subset
-        ? `df = df.drop_duplicates(subset=[${csvToList(p.subset)}], keep=${p.keep === "False" ? "False" : `'${p.keep}'`})`
-        : `df = df.drop_duplicates(keep=${p.keep === "False" ? "False" : `'${p.keep}'`})`,
-    ],
-    toSpark: (p) => [
-      p.subset ? `df = df.dropDuplicates([${csvToList(p.subset)}])` : `df = df.dropDuplicates()`
-    ],
-  },
-  {
-    id: "filter_query",
-    category: "transform",
-    subtype: "Select",
-    label: "Filter / Query",
-    description: "Filter rows by an expression.",
-    params: [
-      { key: "expr", label: "Expression", type: "text", placeholder: "colA > 10 and colB == 'x'" },
-    ],
-    toPandas: (p) => [`df = df.query("${escapeQuotes(p.expr)}")`],
-    toSpark: (p) => [`df = df.filter("${escapeQuotes(p.expr)}")`],
-  },
-  {
-    id: "select_columns",
-    category: "transform",
-    subtype: "Select",
-    label: "Select Columns",
-    description: "Keep only selected columns.",
-    params: [{ key: "cols", label: "Columns (comma)", type: "text", placeholder: "colA,colB" }],
-    toPandas: (p) => [`df = df[[${csvToList(p.cols)}]]`],
-    toSpark: (p) => [`df = df.select([${csvToList(p.cols)}])`],
-  },
-  {
-    id: "rename_columns",
-    category: "transform",
-    subtype: "Strings",
-    label: "Rename Columns",
-    description: "Rename columns like old:new,old2:new2",
-    params: [{ key: "mapping", label: "Mapping", type: "text", placeholder: "old:new,qty:quantity" }],
-    toPandas: (p) => [`df = df.rename(columns={${pairsToObj(p.mapping)}})`],
-    toSpark: (p) => pairsToArray(p.mapping).map(([o, n]) => `df = df.withColumnRenamed("${o}", "${n}")`),
-  },
-  {
-    id: "replace_values",
-    category: "clean",
-    subtype: "Strings",
-    label: "Replace Values",
-    description: "Replace value or regex in a column.",
-    params: [
-      { key: "column", label: "Column", type: "text" },
-      { key: "oldValue", label: "Old value or regex", type: "text" },
-      { key: "newValue", label: "New value", type: "text" },
-      { key: "regex", label: "Regex?", type: "checkbox", default: false },
-    ],
-    toPandas: (p) => [
-      p.regex
-        ? `df["${p.column}"] = df["${p.column}"].str.replace(r"${escapeBackslashes(p.oldValue)}", "${escapeQuotes(p.newValue)}", regex=True)`
-        : `df["${p.column}"] = df["${p.column}"].replace(${jsonOrString(p.oldValue)}, ${jsonOrString(p.newValue)})`,
-    ],
-    toSpark: (p) => [
-      p.regex
-        ? `df = df.withColumn("${p.column}", F.regexp_replace(F.col("${p.column}"), r"${escapeBackslashes(p.oldValue)}", "${escapeQuotes(p.newValue)}"))`
-        : `df = df.withColumn("${p.column}", F.when(F.col("${p.column}") == ${jsonOrString(p.oldValue)}, ${jsonOrString(p.newValue)}).otherwise(F.col("${p.column}")))`,
     ],
   },
   {
@@ -137,584 +114,1100 @@ const CORE_OPS = [
     category: "clean",
     subtype: "Nulls",
     label: "Fill NA / Nulls",
-    description: "Fill missing values optionally by subset columns.",
     params: [
       { key: "value", label: "Value (str or num)", type: "text", placeholder: "0 or 'unknown'" },
       { key: "subset", label: "Subset columns (comma)", type: "text", placeholder: "colA,colB" },
     ],
-    toPandas: (p) => [
+    toPandas: (p) =>
       p.subset
-        ? `df = df.fillna(${jsonOrString(p.value)}, subset=[${csvToList(p.subset)}])`
-        : `df = df.fillna(${jsonOrString(p.value)})`,
-    ],
-    toSpark: (p) => [
-      p.subset ? `df = df.fillna(${jsonOrString(p.value)}, subset=[${csvToList(p.subset)}])` : `df = df.fillna(${jsonOrString(p.value)})`,
-    ],
+        ? [`df = df.fillna(${jsonOrString(p.value)}, subset=[${csvToList(p.subset)}])`]
+        : [`df = df.fillna(${jsonOrString(p.value)})`],
+    toSpark: (p) =>
+      p.subset
+        ? [`df = df.fillna(${jsonOrString(p.value)}, subset=[${csvToList(p.subset)}])`]
+        : [`df = df.fillna(${jsonOrString(p.value)})`],
   },
   {
-    id: "cast_type",
-    category: "transform",
-    subtype: "Cast",
-    label: "Cast Type",
-    description: "Cast a column to a new dtype.",
+    id: "drop_duplicates",
+    category: "clean",
+    subtype: "Duplicates",
+    label: "Drop Duplicates",
     params: [
-      { key: "column", label: "Column", type: "text" },
-      { key: "dtype", label: "Dtype (int,float,string,date)", type: "text", placeholder: "int" },
+      { key: "subset", label: "Subset columns (comma)", type: "text", placeholder: "colA,colB" },
+      { key: "keep", label: "Keep (first,last,False)", type: "select", options: ["first", "last", "False"], default: "first" },
     ],
-    toPandas: (p) => [`df["${p.column}"] = df["${p.column}"].astype("${p.dtype}")`],
-    toSpark: (p) => [`df = df.withColumn("${p.column}", F.col("${p.column}").cast("${p.dtype}"))`],
+    toPandas: (p) =>
+      p.subset
+        ? [`df = df.drop_duplicates(subset=[${csvToList(p.subset)}], keep=${p.keep === "False" ? "False" : `'${p.keep}'`})`]
+        : [`df = df.drop_duplicates(keep=${p.keep === "False" ? "False" : `'${p.keep}'`})`],
+    toSpark: (p) => [p.subset ? `df = df.dropDuplicates([${csvToList(p.subset)}])` : `df = df.dropDuplicates()`],
   },
   {
-    id: "regex_extract",
-    category: "transform",
-    subtype: "Regex",
-    label: "Regex Extract",
-    description: "Extract regex group into a new column.",
-    params: [
-      { key: "column", label: "Source column", type: "text" },
-      { key: "pattern", label: "Pattern", type: "text" },
-      { key: "target", label: "Target column", type: "text" },
-      { key: "group", label: "Group index", type: "number", default: 1 },
-    ],
-    toPandas: (p) => [
-      `df["${p.target}"] = df["${p.column}"].str.extract(r"${escapeBackslashes(p.pattern)}", expand=False).iloc[:, ${Number(p.group) - 1 || 0}]`,
-    ],
-    toSpark: (p) => [
-      `df = df.withColumn("${p.target}", F.regexp_extract(F.col("${p.column}"), r"${escapeBackslashes(p.pattern)}", ${Number(p.group) || 1}))`,
-    ],
-  },
-  {
-    id: "drop_columns",
+    id: "replace_values",
     category: "clean",
     subtype: "Strings",
-    label: "Drop Columns",
-    description: "Remove columns by name.",
-    params: [{ key: "cols", label: "Columns (comma)", type: "text", placeholder: "colA,colB" }],
-    toPandas: (p) => [`df = df.drop(columns=[${csvToList(p.cols)}])`],
-    toSpark: (p) => [`df = df.drop(${csvToList(p.cols)})`],
+    label: "Replace Values",
+    params: [
+      { key: "column", label: "Column", type: "text" },
+      { key: "oldValue", label: "Old value or regex", type: "text" },
+      { key: "newValue", label: "New value", type: "text" },
+      { key: "regex", label: "Regex?", type: "checkbox", default: false },
+    ],
+    toPandas: (p) =>
+      p.regex
+        ? [`df["${p.column}"] = df["${p.column}"].str.replace(r"${escapeBackslashes(p.oldValue)}", "${escapeQuotes(p.newValue)}", regex=True)`]
+        : [`df["${p.column}"] = df["${p.column}"].replace(${jsonOrString(p.oldValue)}, ${jsonOrString(p.newValue)})`],
+    toSpark: (p) =>
+      p.regex
+        ? [`df = df.withColumn("${p.column}", F.regexp_replace(F.col("${p.column}"), r"${escapeBackslashes(p.oldValue)}", "${escapeQuotes(p.newValue)}"))`]
+        : [`df = df.withColumn("${p.column}", F.when(F.col("${p.column}") == ${jsonOrString(p.oldValue)}, ${jsonOrString(p.newValue)}).otherwise(F.col("${p.column}")))`],
   },
   {
-    id: "sort_values",
+    id: "select_columns",
     category: "transform",
     subtype: "Select",
-    label: "Sort / Order By",
-    description: "Sort rows by columns.",
-    params: [
-      { key: "cols", label: "Columns (comma)", type: "text", placeholder: "colA,colB" },
-      { key: "ascending", label: "Ascending?", type: "checkbox", default: true },
-    ],
-    toPandas: (p) => [`df = df.sort_values(by=[${csvToList(p.cols)}], ascending=${!!p.ascending})`],
-    toSpark: (p) => [`df = df.orderBy([${csvToList(p.cols)}], ascending=${!!p.ascending})`],
+    label: "Select Columns",
+    params: [{ key: "cols", label: "Columns (comma)", type: "text", placeholder: "colA,colB" }],
+    toPandas: (p) => [`df = df[[${csvToList(p.cols)}]]`],
+    toSpark: (p) => [`df = df.select([${csvToList(p.cols)}])`],
   },
   {
-    id: "groupby_agg",
-    category: "aggregate",
-    subtype: "Group",
-    label: "GroupBy + Agg",
-    description: "Group and aggregate columns.",
-    params: [
-      { key: "by", label: "Group by (comma)", type: "text", placeholder: "colA,colB" },
-      { key: "agg", label: "Agg mapping col:func, e.g. sales:sum,qty:mean", type: "text" },
-    ],
-    toPandas: (p) => [
-      `df = df.groupby([${csvToList(p.by)}]).agg({${pairsToObj(p.agg)}}).reset_index()`,
-    ],
-    toSpark: (p) => {
-      const exprs = pairsToArray(p.agg).map(([c, f]) => `F.${f}("${c}").alias("${c}_${f}")`).join(", ");
-      return [`df = df.groupBy(${csvToList(p.by)}).agg(${exprs})`];
-    },
-  },
-  {
-    id: "join",
+    id: "join_tables",
     category: "combine",
     subtype: "Join",
-    label: "Join",
-    description: "Join with another dataset.",
+    label: "Join Tables",
     params: [
-      { key: "right", label: "Right dataset id", type: "select", options: STARTER_DATASETS.map(d => d.id), default: "other" },
-      { key: "on", label: "Join keys (comma)", type: "text", placeholder: "id" },
-      { key: "how", label: "How", type: "select", options: ["inner", "left", "right", "outer"], default: "inner" },
-      { key: "suffixes", label: "Suffixes L,R", type: "text", placeholder: "_x,_y" },
+      { key: "other_df", label: "Other DataFrame", type: "text", placeholder: "other_df" },
+      { key: "join_type", label: "Join Type", type: "select", options: ["inner", "left", "right", "full"], default: "inner" },
+      { key: "on_columns", label: "Join Columns (comma)", type: "text", placeholder: "id,name" },
     ],
-    toPandas: (p) => [
-      `df = df.merge(${p.right || "other"}, on=[${csvToList(p.on)}], how='${p.how || "inner"}', suffixes=(${csvToTuple(p.suffixes) || "('_x','_y')"}))`,
-    ],
-    toSpark: (p) => [
-      `df = df.join(${p.right || "other"}, on=[${csvToList(p.on)}], how='${p.how || "inner"}')`,
-    ],
-  },
-  {
-    id: "union",
-    category: "combine",
-    subtype: "Union",
-    label: "Union / Append",
-    description: "Append another dataframe with same schema.",
-    params: [
-      { key: "right", label: "Right dataset id", type: "select", options: STARTER_DATASETS.map(d => d.id), default: "df2" },
-      { key: "dedup", label: "Drop dup after union?", type: "checkbox", default: false },
-    ],
-    toPandas: (p) => [
-      `df = pd.concat([df, ${p.right || "df2"}], ignore_index=True)`,
-      ...(p.dedup ? ["df = df.drop_duplicates()"] : []),
-    ],
-    toSpark: (p) => [
-      `df = df.unionByName(${p.right || "df2"}, allowMissingColumns=True)`,
-      ...(p.dedup ? ["df = df.dropDuplicates()"] : []),
-    ],
-  },
-  {
-    id: "limit",
-    category: "utility",
-    subtype: "Sample",
-    label: "Limit / Head",
-    description: "Limit number of rows.",
-    params: [{ key: "n", label: "Rows", type: "number", default: 100 }],
-    toPandas: (p) => [`df = df.head(${Number(p.n) || 100})`],
-    toSpark: (p) => [`df = df.limit(${Number(p.n) || 100})`],
+    toPandas: (p) => [`df = df.merge(${p.other_df}, how='${p.join_type}', on='${p.on_columns}')`],
+    toSpark: (p) => [`df = df.join(${p.other_df}, on=[${csvToList(p.on_columns)}], how='${p.join_type}')`],
   },
   {
     id: "write_parquet",
     category: "io",
     subtype: "Files",
     label: "Write Parquet",
-    description: "Persist the dataframe as Parquet.",
     params: [
       { key: "path", label: "Output path", type: "text", placeholder: "output.parquet or /mnt/path" },
       { key: "mode", label: "Mode", type: "select", options: ["overwrite", "append", "errorifexists", "ignore"], default: "overwrite" },
     ],
-    toPandas: (p) => [
-      `df.to_parquet("${p.path || "output.parquet"}", index=False)`
-    ],
-    toSpark: (p) => [
-      `df.write.mode("${p.mode || "overwrite"}").parquet("${p.path || "output"}")`
-    ],
+    toPandas: (p) => [`df.to_parquet("${p.path || "output.parquet"}", index=False)`],
+    toSpark: (p) => [`df.write.mode("${p.mode || "overwrite"}").parquet("${p.path || "output"}")`],
   },
 ];
 
-// Expand to 100 ops by creating themed variants that map to the same generators
-const OP_DEFINITIONS = (() => {
-  const out = [...CORE_OPS];
-  const themes = [
-    { suffix: "_string_clean", category: "clean", subtype: "Strings", label: "String Clean" },
-    { suffix: "_date_parse", category: "transform", subtype: "Dates", label: "Date Parse" },
-    { suffix: "_math_scale", category: "transform", subtype: "Math", label: "Scale Column" },
-    { suffix: "_window_rank", category: "aggregate", subtype: "Window", label: "Window Rank" },
-  ];
-  let i = 0;
-  while (out.length < 100) {
-    const t = themes[i % themes.length];
-    out.push({
-      id: `gen${out.length}${t.suffix}`,
-      category: t.category,
-      subtype: t.subtype,
-      label: t.label,
-      description: `${t.label} placeholder op for demo catalogs`,
-      params: [
-        { key: "column", label: "Column", type: "text" },
-        { key: "note", label: "Note", type: "text", placeholder: "explain what to do" },
-      ],
-      toPandas: (p) => [`# ${t.label} on ${p.column || "col"}`],
-      toSpark: (p) => [`# ${t.label} on ${p.column || "col"}`],
-    });
-    i += 1;
+/* --------------------------- Hexagon Geometry -------------------------- */
+const HEX_SIZE = 60;
+const PILL_HEIGHT = 36;
+const PILL_MARGIN = 18;
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function hexPoints(cx, cy, size) {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const angle = (Math.PI / 3) * i - Math.PI / 6;
+    pts.push(`${cx + size * Math.cos(angle)},${cy + size * Math.sin(angle)}`);
   }
-  return out;
-})();
-
-// ------------------------------ Helpers -----------------------------------
-function csvToList(csv) {
-  if (!csv) return "";
-  return csv.split(",").map((c) => c.trim()).filter(Boolean).map((c) => `'${c}'`).join(", ");
-}
-function csvToTuple(csv) {
-  if (!csv) return null;
-  const arr = csv.split(",").map((c) => c.trim());
-  if (arr.length < 2) return null;
-  return `('${arr[0]}','${arr[1]}')`;
-}
-function pairsToArray(s) {
-  if (!s) return [];
-  return s.split(",").map((p) => p.trim()).filter(Boolean).map((p) => p.split(":").map((x) => x.trim())).filter((pair) => pair.length === 2);
-}
-function pairsToObj(s) { return pairsToArray(s).map(([k, v]) => `'${k}': '${v}'`).join(", "); }
-function jsonOrString(v) {
-  if (v == null) return "None";
-  if (!isNaN(Number(v))) return v;
-  if ((v.startsWith("[") && v.endsWith("]")) || (v.startsWith("{") && v.endsWith("}"))) return v;
-  return `'${escapeQuotes(v)}'`;
-}
-function escapeQuotes(s = "") { return String(s).replaceAll('"', '\\"'); }
-function escapeBackslashes(s = "") { return String(s).replaceAll('\\\\', '\\\\\\\\'); }
-
-// --------------------------- Notebook Export -------------------------------
-function codeToNotebookJson(code) {
-  // Minimal nbformat v4 notebook with one code cell
-  return {
-    cells: [
-      { cell_type: "code", execution_count: null, metadata: {}, outputs: [], source: code.split("\\n") },
-    ],
-    metadata: { kernelspec: { display_name: "Python 3", language: "python", name: "python3" }, language_info: { name: "python" } },
-    nbformat: 4,
-    nbformat_minor: 5,
-  };
-}
-function downloadNotebook(filename, code) {
-  const data = codeToNotebookJson(code);
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  return pts.join(" ");
 }
 
-// ---------------------------- Hex Utilities --------------------------------
-function HexNode({ label, selected, onClick }) {
-  return (
-    <div
-      onClick={onClick}
-      className={`relative select-none cursor-pointer group transition-transform active:scale-[0.98]`}
-      title={label}
-    >
-      <div className={`hex w-40 h-24 ${selected ? "ring-4 ring-indigo-400" : ""}`}></div>
-      <div className="absolute inset-0 flex items-center justify-center px-3 text-center">
-        <div className="text-xs font-medium leading-snug text-slate-800 group-hover:text-indigo-700">
-          {label}
-        </div>
-      </div>
-    </div>
-  );
+function nodeRadius(node) {
+  const v = HEX_SIZE + PILL_MARGIN + PILL_HEIGHT / 2;
+  const w = (node._pw || 176) / 2;
+  return Math.max(HEX_SIZE, v, w);
 }
 
-// Pure CSS hex using clip-path (for non-Tailwind users, see CSS file too)
-const HexCSS = () => (
-  <style>{`
-    .hex { position: relative; background: white; border: 1px solid #e2e8f0; filter: drop-shadow(0 1px 2px rgba(2,6,23,0.05)); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
-  `}</style>
-);
+const targetTouch = (a, b) => nodeRadius(a) + nodeRadius(b);
 
-// --------------------------- Main Component --------------------------------
-export default function AIEDHADataPipelineBuilder() {
-  const [steps, setSteps] = useState([]);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const [showSpark, setShowSpark] = useState(false);
-  const [search, setSearch] = useState("");
-  const [cat, setCat] = useState("");
-  const [sub, setSub] = useState("");
-  const [isFullscreen, setIsFullscreen] = useState(false);
+function resolveOverlaps(nodes, width, height, iterations = 100) {
+  const pts = nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, _pw: n._pw }));
+  const minX = HEX_SIZE + 8,
+    minY = HEX_SIZE + 8,
+    maxX = Math.max(width - HEX_SIZE - 8, minX + 20),
+    maxY = Math.max(height - HEX_SIZE - 8, minY + 20);
+  
+  for (let it = 0; it < iterations; it++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i],
+          b = pts[j],
+          dx = b.x - a.x,
+          dy = b.y - a.y,
+          dist = Math.hypot(dx, dy) || 0.0001,
+          target = targetTouch(a, b);
+        if (dist < target) {
+          const o = (target - dist) / 2,
+            ux = dx / dist,
+            uy = dy / dist;
+          a.x -= ux * o;
+          a.y -= uy * o;
+          b.x += ux * o;
+          b.y += uy * o;
+          moved = true;
+        }
+      }
+    }
+    for (const p of pts) {
+      p.x = clamp(p.x, minX, maxX);
+      p.y = clamp(p.y, minY, maxY);
+    }
+    if (!moved) break;
+  }
+  return pts;
+}
+
+/* --------------------------- Main Component -------------------------------- */
+export default function Data_Clean() {
+  const theme = useTheme();
   const canvasRef = useRef(null);
+  const zoomWrapRef = useRef(null);
+  
+  // Get pipeline state and dispatch from context
+  const { state: { nodes, edges, selectedNode: contextSelectedNode }, dispatch } = usePipeline();
+  
+  // Local component state
+  const [steps, setSteps] = useState([]);
+  const [codeTab, setCodeTab] = useState(0);
+  const [paramDialogOpen, setParamDialogOpen] = useState(false);
+  const [editingStepId, setEditingStepId] = useState(null);
+  const [editingDraft, setEditingDraft] = useState(null);
+  const [scale, setScale] = useState(1);
+  const [dragging, setDragging] = useState(null);
+  const [hoverTarget, setHoverTarget] = useState(null);
+  const [snappedTarget, setSnappedTarget] = useState(null);
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [subFilter, setSubFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [showDataPreview, setShowDataPreview] = useState(false);
+  const [operationPanelOpen, setOperationPanelOpen] = useState(false);
+  
+  // Alias the selectedNode from context for easier reference
+  const selectedNode = contextSelectedNode;
+  
+  // Dataset state
+  const [datasets] = useState(STARTER_DATASETS);
+  const [selectedDataset, setSelectedDataset] = useState(datasets[0].id);
 
-  const pandasCode = useMemo(() => generateCode(steps, "pandas"), [steps]);
-  const sparkCode = useMemo(() => generateCode(steps, "spark"), [steps]);
+  // Before/after demo rows
+  const [beforeRows] = useState([
+    { id: 1, name: "Alice", email: "alice@example.com", amount: 120.5, signup_date: "2025-01-10" },
+    { id: 2, name: "Bob", email: null, amount: null, signup_date: "2025-02-22" },
+    { id: 3, name: "Carlos", email: "carlos@ex.com", amount: 250.0, signup_date: "2025-03-11" },
+  ]);
+  
+  // Handle node selection
+  const handleNodeClick = useCallback((event, node) => {
+    setSelectedNode(node);
+    setOperationPanelOpen(true);
+  }, []);
+  
+  // Update node data when parameters change
+  const handleNodeUpdate = useCallback((updatedNode) => {
+    if (!updatedNode) return;
+    
+    dispatch({
+      type: 'UPDATE_NODE',
+      payload: {
+        id: updatedNode.id,
+        data: updatedNode.data
+      }
+    });
+    
+    setSelectedNode(updatedNode);
+  }, [dispatch]);
+  
+  // Close operation panel
+  const handleClosePanel = useCallback(() => {
+    setOperationPanelOpen(false);
+    setSelectedNode(null);
+  }, []);
 
-  // Build grouped catalog view with filters
+  const afterRows = useMemo(() => {
+    if (steps.length === 0) return beforeRows;
+    const last = steps[steps.length - 1];
+    const def = OP_DEFINITIONS.find((d) => d.id === last.opId);
+    if (!def) return beforeRows;
+    
+    if (def.id === "fillna") {
+      const v = last.params?.value ?? "";
+      return beforeRows.map((r) => ({ 
+        ...r, 
+        email: r.email ?? (v.startsWith("'") ? v.replaceAll("'", "") : v),
+        amount: r.amount ?? (isNaN(Number(v)) ? r.amount : Number(v))
+      }));
+    }
+    if (def.id === "replace_values") {
+      const { column, oldValue, newValue, regex } = last.params || {};
+      return beforeRows.map((r) => {
+        const val = r[column];
+        if (val == null) return r;
+        if (regex) {
+          try {
+            const re = new RegExp(oldValue);
+            return { ...r, [column]: String(val).replace(re, newValue) };
+          } catch {
+            return r;
+          }
+        }
+        return { ...r, [column]: val === oldValue ? newValue : val };
+      });
+    }
+    return beforeRows;
+  }, [steps, beforeRows]);
+
+  // Helper function to find the most recently added node that can be connected to
+  const findLastNode = useCallback((nodes, edges) => {
+    if (nodes.length === 0) return null;
+    
+    // If there are no edges, return the last node
+    if (edges.length === 0) {
+      return nodes[nodes.length - 1];
+    }
+    
+    // Find all nodes that are sources of edges
+    const sourceNodeIds = new Set(edges.map(edge => edge.source));
+    
+    // Find the most recent node that is not a source of any edge
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      if (!sourceNodeIds.has(nodes[i].id)) {
+        return nodes[i];
+      }
+    }
+    
+    // If all nodes are sources, return the last node
+    return nodes[nodes.length - 1];
+  }, []);
+
+  /* ADD STEP - Only creates hexagon when operation is clicked */
+  const addNode = useCallback((stepOrId, connectToId = null) => {
+    try {
+      let stepId, newStep, def;
+      
+      // Get the last node that's not a source (has no incoming edges)
+      const lastNode = findLastNode(nodes, edges);
+      
+      // Use the provided connectToId or the last node's ID
+      const targetId = connectToId || (lastNode ? lastNode.id : null);
+      
+      if (typeof stepOrId === 'string') {
+        // Handle operation ID string
+        def = OP_DEFINITIONS.find(d => d.id === stepOrId);
+        if (!def) {
+          console.error('Operation definition not found for:', stepOrId);
+          return null;
+        }
+        
+        stepId = `node-${Date.now()}`;
+        const params = {};
+        (def.params || []).forEach(p => {
+          params[p.key] = p.default !== undefined ? p.default : '';
+        });
+        
+        newStep = { 
+          id: stepId, 
+          opId: stepOrId, 
+          params, 
+          missingFlag: false, 
+          addFeature: false,
+          title: def.label,
+          connectedTo: targetId
+        };
+
+        // Calculate position for the new node
+        let position = { 
+          x: 100 + Math.random() * 200, 
+          y: 100 + Math.random() * 200 
+        };
+        
+        // If there's a target node, position the new node to its right
+        if (targetId) {
+          const targetNode = nodes.find(node => node.id === targetId);
+          if (targetNode) {
+            position = {
+              x: (targetNode.position?.x || 0) + 200,
+              y: targetNode.position?.y || 0
+            };
+          }
+        }
+
+        // Create the new node with explicit styling
+        const newNodeId = `node-${Date.now()}`;
+        const newNode = {
+          id: newNodeId,
+          type: 'hexNode',
+          position,
+          data: {
+            ...newStep,
+            label: def.label || newStep.opId,
+            description: def.description || '',
+            icon: def.icon || '📊',
+            opType: newStep.opId
+          },
+          style: {
+            width: 200,
+            minHeight: 60,
+            fontFamily: 'var(--ff-sans, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif)',
+            cursor: 'pointer',
+            userSelect: 'none',
+            transition: 'all 0.3s',
+            '--bg-card': '#ffffff',
+            '--text-primary': '#0f172a',
+            '--text-secondary': '#374151',
+            '--ff-sans': 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            '--fs-12': '0.75rem',
+            '--fs-14': '0.875rem',
+            '--rad-8': '8px',
+            '--shadow-sm': '0 1px 2px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.04)',
+            '--shadow-lg': '0 10px 30px rgba(0,0,0,.15)'
+          },
+          sourcePosition: 'right',
+          targetPosition: 'left'
+        };
+
+        // Update state in a single batch
+        setSteps(prevSteps => [...prevSteps, newStep]);
+        dispatch({ type: 'ADD_NODE', payload: newNode });
+        
+        // If there's a target node, create a connection
+        if (targetId) {
+          const newEdge = {
+            id: `e${targetId}-${stepId}-${Date.now()}`,
+            source: targetId,
+            target: stepId,
+            type: 'smoothstep',
+            animated: true,
+            style: {
+              stroke: '#94a3b8',
+              strokeWidth: 2,
+            },
+            markerEnd: {
+              type: 'arrowclosed',
+              color: '#94a3b8',
+            },
+          };
+          dispatch({ type: 'ADD_EDGE', payload: newEdge });
+          
+          // Update the new node's position to be to the right of the target node
+          const targetNode = nodes.find(n => n.id === targetId);
+          if (targetNode) {
+            const updatedNode = {
+              ...newNode,
+              position: {
+                x: (targetNode.position?.x || 0) + 200,
+                y: targetNode.position?.y || 0
+              }
+            };
+            dispatch({ type: 'UPDATE_NODE', payload: updatedNode });
+          }
+        }
+        
+        setActiveNodeId(stepId);
+        setTimeout(() => openParamDialog(stepId), 80);
+        
+        return stepId;
+      } else {
+        console.error('Invalid step type:', typeof stepOrId);
+        return null;
+      }
+    } catch (error) {
+      console.error('Error adding node:', error);
+      return null;
+    }
+  }, [dispatch, nodes]);
+
+  const openParamDialog = useCallback((stepId) => {
+    const step = steps.find(s => s.id === stepId);
+    if (step) {
+      setEditingStepId(stepId);
+      setEditingDraft(JSON.parse(JSON.stringify(step)));
+      setParamDialogOpen(true);
+    }
+  }, [steps]);
+
+  const applyParamDialog = useCallback(() => {
+    if (!editingStepId) {
+      setParamDialogOpen(false);
+      return;
+    }
+    setSteps((prev) => prev.map((st) => (st.id === editingStepId ? { ...st, ...editingDraft } : st)));
+    setParamDialogOpen(false);
+    setEditingStepId(null);
+  }, [editingStepId, editingDraft]);
+
+  const updateDraftKey = useCallback((key, value) => {
+    setEditingDraft((d) => ({ ...d, params: { ...(d?.params || {}), [key]: value } }));
+  }, []);
+
+  const removeStep = useCallback((stepId) => {
+    setSteps((prev) => prev.filter((st) => st.id !== stepId));
+    setActiveNodeId(null);
+  }, []);
+
+  const handleEditStep = useCallback((stepId) => {
+    openParamDialog(stepId);
+  }, [openParamDialog]);
+
+  const handleDeleteStep = useCallback((id) => {
+    dispatch({ type: 'DELETE_NODE', payload: id });
+    setSteps(steps => steps.filter((step) => step.id !== id));
+  }, [dispatch]);
+
+  /* Enhanced drag functionality with PROPER connection joining */
+  useEffect(() => {
+    function onMove(e) {
+      if (!dragging) return;
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      
+      const inv = 1 / scale;
+      let x = (e.clientX - rect.left) * inv - dragging.offsetX;
+      let y = (e.clientY - rect.top) * inv - dragging.offsetY;
+
+      const dnode = nodes.find((n) => n.id === dragging.id);
+      let closest = null,
+        best = Infinity,
+        touchDist = null,
+        dist = null;
+
+      for (const n of nodes) {
+        if (n.id === dnode.id) continue;
+        const dx = n.position.x - x,
+          dy = n.position.y - y;
+        const d = Math.hypot(dx, dy) || 0.0001;
+        const t = targetTouch({ ...dnode, x, y }, n);
+        const delta = Math.abs(d - t);
+        if (delta < best) {
+          best = delta;
+          closest = n;
+          touchDist = t;
+          dist = d;
+        }
+      }
+
+      const EPS = 8; // Increased epsilon for better snapping
+      if (closest) {
+        if (dist <= touchDist + EPS) {
+          const vx = x - closest.position.x,
+            vy = y - closest.position.y;
+          const vlen = Math.hypot(vx, vy) || 1;
+          x = closest.position.x + (vx / vlen) * touchDist;
+          y = closest.position.y + (vy / vlen) * touchDist;
+          setHoverTarget(closest.id);
+          setSnappedTarget(closest.id);
+        } else {
+          setHoverTarget(null);
+          setSnappedTarget(null);
+        }
+      } else {
+        setHoverTarget(null);
+        setSnappedTarget(null);
+      }
+
+      // Update node position
+      dispatch({ 
+        type: 'UPDATE_NODE_POSITION', 
+        payload: { 
+          id: dragging.id, 
+          position: { x, y } 
+        } 
+      });
+    }
+
+    function onUp() {
+      if (!dragging) return;
+      
+      // CREATE CONNECTION when snapped
+      if (snappedTarget) {
+        const fromNode = nodes.find(n => n.id === dragging.id);
+        const toNode = nodes.find(n => n.id === snappedTarget);
+        
+        if (fromNode && toNode && fromNode.id !== toNode.id) {
+          // Create edge between nodes
+          const newEdge = {
+            id: `edge-${fromNode.id}-${toNode.id}`,
+            source: fromNode.id,
+            target: toNode.id,
+            type: 'smoothstep',
+          };
+          
+          dispatch({ type: 'ADD_EDGE', payload: newEdge });
+          console.log(`✅ Connected ${fromNode.data?.label} to ${toNode.data?.label}`);
+        }
+      }
+      
+      setDragging(null);
+      setHoverTarget(null);
+      setSnappedTarget(null);
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, [dragging, nodes, snappedTarget, scale, dispatch]);
+
+  const startDrag = useCallback((e, node) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    
+    const inv = 1 / scale;
+    setDragging({
+      id: node.id,
+      offsetX: (e.clientX - rect.left) * inv - node.position.x,
+      offsetY: (e.clientY - rect.top) * inv - node.position.y,
+    });
+    
+    // Show connection preview
+    setHoverTarget(null);
+    setSnappedTarget(null);
+    
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setActiveNodeId(node.id);
+    
+    // Prevent text selection during drag
+    e.preventDefault();
+  }, [scale]);
+
+  /* Zoom controls */
+  const zoomIn = useCallback(() => setScale((s) => clamp(s + 0.1, 0.6, 2)), []);
+  const zoomOut = useCallback(() => setScale((s) => clamp(s - 0.1, 0.6, 2)), []);
+  const zoomReset = useCallback(() => setScale(1), []);
+
+  useEffect(() => {
+    function onWheel(e) {
+      const ctrlLike = e.ctrlKey || e.metaKey;
+      if (!ctrlLike) return;
+      e.preventDefault();
+      setScale((s) => clamp(s + (e.deltaY > 0 ? -0.1 : 0.1), 0.6, 2));
+    }
+    const el = canvasRef.current;
+    if (el) el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      if (el) el.removeEventListener("wheel", onWheel);
+    };
+  }, []);
+
+  /* Filtered operations */
   const filteredOps = useMemo(() => {
     return OP_DEFINITIONS.filter((op) => {
-      const okCat = !cat || op.category === cat;
-      const okSub = !sub || op.subtype === sub;
+      const okCat = !categoryFilter || op.category === categoryFilter;
+      const okSub = !subFilter || op.subtype === subFilter;
       const okSearch = !search || op.label.toLowerCase().includes(search.toLowerCase()) || op.id.includes(search);
       return okCat && okSub && okSearch;
     });
-  }, [cat, sub, search]);
+  }, [categoryFilter, subFilter, search]);
 
-  // Fullscreen API
-  useEffect(() => {
-    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  function toggleFullscreen() {
-    const el = canvasRef.current;
-    if (!el) return;
-    if (!document.fullscreenElement) el.requestFullscreen();
-    else document.exitFullscreen();
-  }
+  /* Code generation */
+  const generateCode = (mode = "pandas") => {
+    const header =
+      mode === "spark"
+        ? [
+            "# PySpark Pipeline generated by AIEDHA",
+            "from pyspark.sql import SparkSession, functions as F, types as T, Window",
+            "spark = SparkSession.builder.getOrCreate()",
+            "# seed df before running steps if needed",
+          ]
+        : [
+            "# Python (pandas) Pipeline generated by AIEDHA",
+            "import pandas as pd",
+            "# seed df before running steps if needed",
+          ];
 
-  function addStepById(opId) {
-    const op = OP_DEFINITIONS.find((d) => d.id === opId);
-    if (!op) return;
-    const params = {};
-    (op.params || []).forEach((p) => (params[p.key] = p.default ?? (p.type === "checkbox" ? false : "")));
-    setSteps((s) => [...s, { opId: op.id, params }]);
-    setActiveIndex(steps.length);
-  }
-  function updateParam(index, key, value) {
-    setSteps((prev) => prev.map((st, i) => (i === index ? { ...st, params: { ...st.params, [key]: value } } : st)));
-  }
-  function move(index, dir) {
-    const j = index + dir;
-    if (j < 0 || j >= steps.length) return;
-    const copy = steps.slice();
-    [copy[index], copy[j]] = [copy[j], copy[index]];
-    setSteps(copy);
-    setActiveIndex(j);
-  }
-  function remove(index) {
-    setSteps((prev) => prev.filter((_, i) => i !== index));
-    setActiveIndex(-1);
-  }
+    const body = steps.flatMap((st) => {
+      const def = OP_DEFINITIONS.find((d) => d.id === st.opId);
+      if (!def) return ["# Unknown step"];
+      const p = st.params || {};
+      return mode === "spark" ? def.toSpark?.(p) ?? ["# not implemented for spark"] : def.toPandas?.(p) ?? ["# not implemented for pandas"];
+    });
 
-  // --- Lightweight runtime tests (no libraries) ---------------------------
-  const [testResults, setTestResults] = useState([]);
-  useEffect(() => {
-    const tr = [];
-    const assert = (name, cond) => tr.push({ name, pass: !!cond });
+    const footer = mode === "spark" 
+      ? ["# df.show(20)", "df.write.mode('overwrite').parquet('output')"] 
+      : ["print(df.head())", "df.to_parquet('output.parquet', index=False)"];
+    
+    return [...header, "", ...body, "", ...footer].join("\n");
+  };
 
-    // helpers
-    assert('escapeQuotes', escapeQuotes('a"b') === 'a\\"b');
-    assert('escapeBackslashes', escapeBackslashes('a\\b') === 'a\\\\b');
-    assert('csvToList', csvToList('a,b') === "'a', 'b'");
-    assert('pairsToObj', pairsToObj('x:y, a:b') === "'x': 'y', 'a': 'b'");
+  const pandasCode = useMemo(() => generateCode("pandas"), [steps]);
+  const sparkCode = useMemo(() => generateCode("spark"), [steps]);
 
-    // notebook split
-    const nb = codeToNotebookJson("print('hi')\\nprint('bye')");
-    assert('notebook split lines', Array.isArray(nb.cells[0].source) && nb.cells[0].source.length === 2);
-
-    // generate code join newline
-    const codeJoined = generateCode([{ opId: 'limit', params: { n: 5 } }], 'pandas');
-    assert('generateCode newline', codeJoined.includes('\\n'));
-
-    setTestResults(tr);
+  const autoAdjustLayout = useCallback(() => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (rect) {
+      // This would need to be adapted for React Flow's node system
+      console.log("Auto-adjust layout triggered");
+    }
   }, []);
 
-  return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-slate-50 to-slate-100 text-slate-900">
-      <HexCSS />
-      <header className="sticky top-0 z-10 bg-white/80 backdrop-blur border-b border-slate-200">
-        <div className="mx-auto max-w-[1600px] px-4 py-3 flex items-center gap-3">
-          <div className="text-2xl font-bold tracking-tight">AIEDHA Pipeline Builder</div>
-          <span className="text-xs ml-2 px-2 py-1 rounded-full bg-blue-100 text-blue-700">Hex Canvas • 100 Ops • Pandas & PySpark</span>
-          <div className="ml-auto flex items-center gap-2">
-            {/* Filters */}
-            <select className="px-2 py-2 border rounded text-sm" value={cat} onChange={(e) => { setCat(e.target.value); setSub(""); }}>
-              <option value="">All Categories</option>
-              {CATEGORIES.map((c) => (<option key={c.id} value={c.id}>{c.label}</option>))}
-            </select>
-            <select className="px-2 py-2 border rounded text-sm" value={sub} onChange={(e) => setSub(e.target.value)}>
-              <option value="">All Subtypes</option>
-              {(CATEGORIES.find((c) => c.id === cat)?.sub || []).map((s) => (<option key={s} value={s}>{s}</option>))}
-            </select>
-            <input
-              className="px-3 py-2 rounded border border-slate-300 text-sm"
-              placeholder="Search operations"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <button className={`px-3 py-2 rounded text-sm border ${showSpark ? "bg-indigo-600 text-white" : "bg-white"}`} onClick={() => setShowSpark((v) => !v)}>
-              {showSpark ? "Show Pandas" : "Show PySpark"}
-            </button>
-            <button className="px-3 py-2 rounded text-sm border" onClick={toggleFullscreen}>{isFullscreen ? "Exit Full Screen" : "Full Screen"}</button>
-          </div>
-        </div>
-      </header>
+  /* Copy code helper */
+  const copyToClipboard = useCallback(async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // ignore
+    }
+  }, []);
 
-      <main ref={canvasRef} className="mx-auto max-w-[1600px] px-4 py-6 grid grid-cols-12 gap-4">
-        {/* Palette */}
-        <aside className="col-span-3 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col min-h-[78vh]">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="font-semibold">Operations</h2>
-            <span className="text-xs text-slate-500">{filteredOps.length} of {OP_DEFINITIONS.length}</span>
-          </div>
-          <div className="grid grid-cols-1 gap-2 overflow-auto pr-1">
-            {filteredOps.map((op) => (
-              <button key={op.id} onClick={() => addStepById(op.id)} className="text-left p-3 border rounded-xl hover:bg-slate-50">
-                <div className="font-medium text-sm">{op.label}</div>
-                <div className="text-xs text-slate-500">{op.category} • {op.subtype}</div>
-              </button>
-            ))}
-          </div>
-        </aside>
+  /* Connection paths for visual relationships */
+  const connections = useMemo(() => {
+    return edges.map(edge => ({
+      from: nodes.find(n => n.id === edge.source),
+      to: nodes.find(n => n.id === edge.target)
+    })).filter(c => c.from && c.to);
+  }, [edges, nodes]);
 
-        {/* Canvas + Params */}
-        <section className="col-span-5 flex flex-col gap-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="font-semibold">Pipeline</h2>
-              <div className="text-xs text-slate-500">Steps: {steps.length}</div>
-            </div>
-            {steps.length === 0 ? (
-              <div className="text-sm text-slate-500 p-6 text-center">Click an operation to add. Drag reorder is not included now, use arrows on each step.</div>
-            ) : (
-              <div className="overflow-x-auto">
-                <div className="flex items-center gap-4 py-3 min-w-max">
-                  <HexNode label="Read/Seed" />
-                  {steps.map((st, i) => {
-                    const def = OP_DEFINITIONS.find((d) => d.id === st.opId);
-                    if (!def) return null;
-                    return (
-                      <React.Fragment key={i}>
-                        <div className="h-[2px] w-10 bg-slate-300" />
-                        <div className="flex flex-col items-center gap-2">
-                          <HexNode label={`${i + 1}. ${def.label}`} selected={i === activeIndex} onClick={() => setActiveIndex(i)} />
-                          <div className="flex items-center gap-1">
-                            <button className="px-2 py-1 text-xs border rounded" onClick={() => move(i, -1)}>↑</button>
-                            <button className="px-2 py-1 text-xs border rounded" onClick={() => move(i, +1)}>↓</button>
-                            <button className="px-2 py-1 text-xs border rounded text-red-600" onClick={() => remove(i)}>Delete</button>
-                            <button className="px-2 py-1 text-xs border rounded" onClick={() => setActiveIndex(i)}>Edit</button>
-                          </div>
-                        </div>
-                      </React.Fragment>
-                    );
-                  })}
-                  <div className="h-[2px] w-10 bg-slate-300" />
-                  <HexNode label="Write/Output" />
-                </div>
-              </div>
-            )}
-          </div>
+  function connectionPath(a, b) {
+    const x1 = a.position.x,
+      y1 = a.position.y,
+      x2 = b.position.x,
+      y2 = b.position.y,
+      mx = (x1 + x2) / 2,
+      my = (y1 + y2) / 2,
+      dx = x2 - x1,
+      dy = y2 - y1,
+      len = Math.hypot(dx, dy) || 1,
+      px = -dy / len,
+      py = dx / len,
+      o = 20;
+    const cx = mx + px * o,
+      cy = my + py * o;
+    return { 
+      d: `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`, 
+      labelX: mx + px * 14, 
+      labelY: my + py * 14 
+    };
+  }
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
-            <h3 className="font-semibold mb-2">Parameters</h3>
-            {activeIndex < 0 ? (
-              <div className="text-sm text-slate-500">Select a hex step to edit its parameters.</div>
-            ) : (
-              <ParamEditor
-                step={steps[activeIndex]}
-                def={OP_DEFINITIONS.find((d) => d.id === steps[activeIndex]?.opId)}
-                onChange={(k, v) => updateParam(activeIndex, k, v)}
-              />
-            )}
-          </div>
-
-          <TestPanel results={testResults} />
-        </section>
-
-        {/* Code and Notebook */}
-        <aside className="col-span-4 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col min-h-[78vh]">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Code Preview</h2>
-            <div className="flex items-center gap-2">
-              <button className="px-3 py-1 border rounded" onClick={() => setShowSpark(false)}>Pandas</button>
-              <button className="px-3 py-1 border rounded" onClick={() => setShowSpark(true)}>PySpark</button>
-            </div>
-          </div>
-
-          <pre className="mt-3 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-auto flex-1">{showSpark ? sparkCode : pandasCode}</pre>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <CopyButton text={showSpark ? sparkCode : pandasCode} label="Copy code" />
-            <button className="px-3 py-2 border rounded" onClick={() => navigator.clipboard.writeText((showSpark ? sparkCode : pandasCode) + "\n\n# generated by AIEDHA Hex Canvas")}>Copy with footer</button>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button className="px-3 py-2 border rounded" onClick={() => downloadNotebook("pipeline_pandas.ipynb", pandasCode)}>Download .ipynb (Pandas)</button>
-            <button className="px-3 py-2 border rounded" onClick={() => downloadNotebook("pipeline_pyspark.ipynb", sparkCode)}>Download .ipynb (PySpark)</button>
-          </div>
-        </aside>
-      </main>
-
-      <footer className="mx-auto max-w-[1600px] px-4 pb-10">
-        <div className="text-xs text-slate-500">Tip: use Category and Subtype filters to quickly find an operation. Hex nodes show your lineage at a glance.</div>
-      </footer>
-    </div>
-  );
-}
-
-function ParamEditor({ step, def, onChange }) {
-  if (!step || !def) return null;
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {(def.params || []).map((p) => (
-        <div key={p.key} className="flex flex-col gap-1">
-          <label className="text-xs text-slate-600">{p.label}</label>
-          {p.type === "text" && (
-            <input className="px-3 py-2 rounded border border-slate-300 text-sm" placeholder={p.placeholder || ""} value={step.params[p.key] ?? ""} onChange={(e) => onChange(p.key, e.target.value)} />
-          )}
-          {p.type === "number" && (
-            <input type="number" className="px-3 py-2 rounded border border-slate-300 text-sm" value={step.params[p.key] ?? p.default ?? 0} onChange={(e) => onChange(p.key, e.target.value)} />
-          )}
-          {p.type === "checkbox" && (
-            <input type="checkbox" className="w-4 h-4" checked={!!step.params[p.key]} onChange={(e) => onChange(p.key, e.target.checked)} />
-          )}
-          {p.type === "select" && (
-            <select className="px-3 py-2 rounded border border-slate-300 text-sm" value={step.params[p.key] ?? p.default} onChange={(e) => onChange(p.key, e.target.value)}>
-              {(p.options || []).map((opt) => (<option key={opt} value={opt}>{opt}</option>))}
-            </select>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function CopyButton({ text, label = "Copy" }) {
-  const [ok, setOk] = useState(false);
-  return (
-    <button
-      className={`px-3 py-2 border rounded ${ok ? "bg-green-600 text-white" : ""}`}
-      onClick={() => {
-        navigator.clipboard.writeText(text);
-        setOk(true);
-        setTimeout(() => setOk(false), 1200);
-      }}
-    >
-      {ok ? "Copied" : label}
-    </button>
-  );
-}
-
-function TestPanel({ results }) {
-  if (!results?.length) return null;
-  const passed = results.filter(r => r.pass).length;
-  return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
-      <div className="flex items-center justify-between">
-        <h3 className="font-semibold">Self-tests</h3>
-        <span className={`text-xs px-2 py-1 rounded-full ${passed === results.length ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
-          {passed}/{results.length} passed
-        </span>
-      </div>
-      <ul className="mt-2 space-y-1 text-xs">
-        {results.map((r) => (
-          <li key={r.name} className={r.pass ? 'text-green-700' : 'text-amber-700'}>
-            {r.pass ? '✓' : '•'} {r.name}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// ------------------------- Code Generation ---------------------------------
-function generateCode(steps, mode) {
-  const header = mode === "spark"
-    ? [
-        "# PySpark Pipeline generated by AIEDHA",
-        "from pyspark.sql import SparkSession, functions as F, types as T, Window",
-        "spark = SparkSession.builder.getOrCreate()",
-        "# Seed a dataframe as 'df' before running steps below if you skipped 'Read CSV'",
-        "# df = spark.read.parquet('path')",
-      ]
-    : [
-        "# Pandas Pipeline generated by AIEDHA",
-        "import pandas as pd",
-        "# Seed a dataframe as 'df' before running steps below if you skipped 'Read CSV'",
-        "# df = pd.read_parquet('path.parquet')",
-      ];
-
-  const body = steps.flatMap((st) => {
-    const def = OP_DEFINITIONS.find((d) => d.id === st.opId);
-    if (!def) return ["# Unknown step skipped"];
-    const params = st.params || {};
-    if (mode === "spark") return def.toSpark ? def.toSpark(params) : ["# Not implemented for Spark"];
-    return def.toPandas ? def.toPandas(params) : ["# Not implemented for Pandas"];
+  /* Self-tests */
+  const [tests] = useState(() => {
+    const t = [];
+    t.push({ name: "escapeQuotes", pass: escapeQuotes('a"b') === 'a\\"b' });
+    t.push({ name: "csvToList", pass: csvToList("a,b") === "'a', 'b'" });
+    return t;
   });
 
-  const footer = mode === "spark"
-    ? ["# df.show(20)", "# df.write.mode('overwrite').parquet('output')"]
-    : ["# print(df.head(20))", "# df.to_parquet('output.parquet', index=False)"];
+  const renderPipeline = () => {
+    return (
+      <div className="pipeline-container" style={{ height: '600px', position: 'relative' }}>
+        <ReactFlowProvider>
+          <PipelineCanvas 
+            nodes={nodes}
+            edges={edges}
+            
+            onNodesChange={(changes) => {
+              const updatedNodes = applyNodeChanges(changes, nodes);
+              dispatch({ type: 'UPDATE_NODES', payload: updatedNodes });
+            }}
+            onEdgesChange={(changes) => {
+              const updatedEdges = applyEdgeChanges(changes, edges);
+              dispatch({ type: 'UPDATE_EDGES', payload: updatedEdges });
+            }}
+            onConnect={(connection) => {
+              const newEdge = addEdge(connection, edges);
+              dispatch({ type: 'UPDATE_EDGES', payload: newEdge });
+            }}
+            onNodeClick={(event, node) => {
+              dispatch({ type: 'SET_SELECTED_NODE', payload: node });
+            }}
+          />
+        </ReactFlowProvider>
+      </div>
+    );
+  };
 
-  return [...header, "", ...body, "", ...footer].join("\\n");
+  // Main render
+  return (
+    <Box component="div" sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      {/* Header Section */}
+      <Box 
+        component="header"
+        sx={{ 
+          borderBottom: 1, 
+          borderColor: 'divider', 
+          bgcolor: 'background.paper',
+          position: 'relative',
+          top: 0,
+          zIndex: 1100,
+          width: '100%',
+          py: 1
+        }}
+      >
+        <Box 
+          component="div"
+          sx={{ 
+            maxWidth: 1400, 
+            mx: 'auto', 
+            px: 2, 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: 2 
+          }}
+        >
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            AIEDHA Pipeline Builder
+          </Typography>
+          <Typography variant="caption" sx={{ color: "primary.main", bgcolor: "primary.light", p: "4px 8px", borderRadius: 1 }}>
+            Hex Canvas • Pandas & PySpark
+          </Typography>
+
+          <Box sx={{ 
+            display: 'flex', 
+            gap: 1, 
+            mb: 2,
+            '& .MuiFormControl-root': { 
+              minWidth: 100,
+              maxWidth: 120,
+              '& .MuiInputBase-root': {
+                height: '32px',
+                '& .MuiSelect-select': {
+                  padding: '6px 12px',
+                  fontSize: '0.8rem'
+                }
+              },
+              '& .MuiInputLabel-root': {
+                transform: 'translate(14px, 8px) scale(1)',
+                '&.MuiInputLabel-shrink': {
+                  transform: 'translate(14px, -9px) scale(0.75)'
+                }
+              }
+            },
+            '& .MuiPopover-paper': {
+              minWidth: '100px !important',
+              width: 'auto !important',
+              maxWidth: '140px !important',
+              marginTop: '4px',
+              '& .MuiMenu-list': {
+                py: 0,
+                minWidth: '100px !important',
+                '& .MuiMenuItem-root': {
+                  minHeight: '28px',
+                  fontSize: '0.8rem',
+                  padding: '2px 8px',
+                  '&:hover': {
+                    backgroundColor: 'rgba(0, 0, 0, 0.04)'
+                  }
+                }
+              }
+            }
+          }}>
+            <FormControl size="small" variant="outlined" sx={{ width: 'auto' }}>
+              <InputLabel>Category</InputLabel>
+              <Select
+                value={categoryFilter}
+                label="Category"
+                sx={{ '& .MuiSelect-select': { padding: '6px 12px' } }}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value);
+                  setSubFilter("");
+                }}
+              >
+                <MenuItem value="">All Categories</MenuItem>
+                {CATEGORIES.map((c) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl size="small" variant="outlined" sx={{ width: 'auto' }}>
+              <InputLabel>Subtype</InputLabel>
+              <Select 
+                value={subFilter} 
+                label="Subtype" 
+                onChange={(e) => setSubFilter(e.target.value)}
+                sx={{ '& .MuiSelect-select': { padding: '6px 12px' } }}
+              >
+                <MenuItem value="">All Subtypes</MenuItem>
+                {(CATEGORIES.find((c) => c.id === categoryFilter)?.sub || []).map((s) => (
+                  <MenuItem key={s} value={s}>
+                    {s}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+        </Box>
+      </Box>
+      
+      {/* Main Content */}
+      <Box component="main" sx={{ flex: 1, p: 2 }}>
+        <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
+          <Grid container spacing={2}>
+            {/* Left: Operations */}
+            <Grid item xs={12} md={3}>
+              <Paper sx={{ p: 2, mb: 2 }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                    Operations
+                  </Typography>
+                  <Box sx={{ display: "flex", gap: 1 }}>
+                    <Tooltip title="Zoom In">
+                      <IconButton size="small" onClick={zoomIn}>
+                        <ZoomInIcon />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Zoom Out">
+                      <IconButton size="small" onClick={zoomOut}>
+                        <ZoomOutIcon />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Reset Zoom">
+                      <IconButton size="small" onClick={zoomReset}>
+                        <ZoomOutMapIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
+                </Box>
+                <Box sx={{ mt: 2 }}>
+                  {OP_DEFINITIONS.filter(op => 
+                    (categoryFilter === "" || op.category === categoryFilter) &&
+                    (subFilter === "" || op.subtype === subFilter) &&
+                    (search === "" || op.label.toLowerCase().includes(search.toLowerCase()))
+                  ).map((op) => (
+                    <Button
+                      key={op.id}
+                      fullWidth
+                      variant="outlined"
+                      onClick={() => addNode(op.id)}
+                      sx={{
+                        mb: 1,
+                        justifyContent: 'flex-start',
+                        textTransform: 'none',
+                        py: 1,
+                        pl: 2,
+                        pr: 1,
+                        textAlign: 'inherit',
+                        '&:hover': {
+                          bgcolor: 'action.hover',
+                        },
+                      }}
+                      startIcon={
+                        <Box
+                          component="svg"
+                          viewBox="0 0 60 60"
+                          width={24}
+                          height={24}
+                          style={{ overflow: "visible" }}
+                        >
+                          <polygon
+                            points={hexPoints(30, 30, 12)}
+                            fill="#fff"
+                            stroke="#b1b1b7"
+                            strokeWidth="1.5"
+                            style={{ pointerEvents: "none" }}
+                          />
+                        </Box>
+                      }
+                    >
+                      {op.label}
+                    </Button>
+                  ))}
+                </Box>
+              </Paper>
+            </Grid>
+
+            {/* Center: Canvas */}
+            <Grid item xs={12} md={6}>
+              <Paper sx={{ p: 2, height: 500, position: "relative", overflow: "hidden" }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                    Pipeline Canvas
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                    Steps: {steps.length} • Connections: {connections.length} • Zoom: {Math.round(scale * 100)}%
+                  </Typography>
+                </Box>
+
+                <Box sx={{ height: '100%', position: 'relative' }}>
+                  {renderPipeline()}
+                  {nodes.length === 0 && (
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        top: "50%",
+                        left: "50%",
+                        transform: "translate(-50%, -50%)",
+                        textAlign: "center",
+                        color: "text.secondary",
+                        pointerEvents: "none",
+                        zIndex: 1
+                      }}
+                    >
+                      <Typography variant="h6" gutterBottom>
+                        No Pipeline Steps
+                      </Typography>
+                      <Typography variant="body2">
+                        Add operations from the palette to build your pipeline
+                      </Typography>
+                      <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
+                        Drag hexagons together to create connections
+                      </Typography>
+                    </Box>
+                  )}
+                </Box>
+              </Paper>
+            </Grid>
+
+            {/* Right: code preview + before/after */}
+            <Grid item xs={12} md={3}>
+              <Paper sx={{ p: 2, mb: 2 }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                    Code Preview
+                  </Typography>
+
+                  <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+                    <Button
+                      variant={codeTab === 0 ? "contained" : "outlined"}
+                      onClick={() => setCodeTab(0)}
+                      startIcon={<CodeIcon />}
+                      size="small"
+                    >
+                      Python
+                    </Button>
+                    <Button
+                      variant={codeTab === 1 ? "contained" : "outlined"}
+                      onClick={() => setCodeTab(1)}
+                      startIcon={<CodeIcon />}
+                      size="small"
+                    >
+                      PySpark
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      onClick={() => copyToClipboard(codeTab === 0 ? pandasCode : sparkCode)}
+                      startIcon={<FileCopyIcon />}
+                    >
+                      Copy
+                    </Button>
+                  </Box>
+                </Box>
+
+                <Box sx={{ mt: 2, position: "relative" }}>
+                  <pre style={{
+                    margin: 0,
+                    padding: '1rem',
+                    borderRadius: 4,
+                    backgroundColor: '#282c34',
+                    color: '#abb2bf',
+                    fontSize: '0.8rem',
+                    minHeight: 200,
+                    maxHeight: 200,
+                    overflow: 'auto',
+                    whiteSpace: 'pre-wrap',
+                    wordWrap: 'break-word'
+                  }}>
+                    {codeTab === 0 ? pandasCode : sparkCode}
+                  </pre>
+                </Box>
+              </Paper>
+
+              {/* Data Preview Section Removed */}
+
+              {/* Status */}
+              <Box sx={{ mt: 2 }}>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="caption">System Status</Typography>
+                  <Divider sx={{ my: 1 }} />
+                  <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+                    {tests.map((t) => (
+                      <Box
+                        key={t.name}
+                        sx={{
+                          px: 1,
+                          py: 0.5,
+                          borderRadius: 1,
+                          bgcolor: t.pass ? "success.light" : "warning.light",
+                        }}
+                      >
+                        <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                          {t.pass ? "✓" : "•"} {t.name}
+                        </Typography>
+                      </Box>
+                    ))}
+                    <Box sx={{ px: 1, py: 0.5, borderRadius: 1, bgcolor: "info.light" }}>
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Nodes: {nodes.length}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ px: 1, py: 0.5, borderRadius: 1, bgcolor: "info.light" }}>
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Connections: {connections.length}
+                      </Typography>
+                    </Box>
+                  </Box>
+                </Paper>
+              </Box>
+            </Grid>
+          </Grid>
+        </Box>
+      </Box>
+
+      {/* Parameter Dialog */}
+      <Dialog open={paramDialogOpen} onClose={() => setParamDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Edit Step Parameters</DialogTitle>
+        <DialogContent>
+          {editingDraft && (() => {
+            const def = OP_DEFINITIONS.find(d => d.id === editingDraft.opId);
+            if (!def) return <Typography>Unknown operation</Typography>;
+            
+            return (
+              <Box sx={{ pt: 1 }}>
+                {def.params.map((param) => (
+                  <Box key={param.key} sx={{ mb: 2 }}>
+                    {param.type === "checkbox" ? (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={editingDraft.params?.[param.key] || false}
+                            onChange={(e) => updateDraftKey(param.key, e.target.checked)}
+                          />
+                        }
+                        label={param.label}
+                      />
+                    ) : param.type === "select" ? (
+                      <FormControl fullWidth size="small">
+                        <InputLabel>{param.label}</InputLabel>
+                        <Select
+                          value={editingDraft.params?.[param.key] || param.default || ""}
+                          label={param.label}
+                          onChange={(e) => updateDraftKey(param.key, e.target.value)}
+                        >
+                          {param.options.map((opt) => (
+                            <MenuItem key={opt} value={opt}>
+                              {opt}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                    ) : (
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label={param.label}
+                        value={editingDraft.params?.[param.key] || ""}
+                        onChange={(e) => updateDraftKey(param.key, e.target.value)}
+                        placeholder={param.placeholder}
+                      />
+                    )}
+                  </Box>
+                ))}
+              </Box>
+            );
+          })()}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setParamDialogOpen(false)}>Cancel</Button>
+          <Button onClick={applyParamDialog} variant="contained">Apply</Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
 }
-
-// --- Optional CSS extract if Tailwind is not available ---------------------
-export const CSS_EXTRACT_HINT = `
-/* Vanilla CSS helpers. Scope with a wrapper class. */
-.wrapper { background: #f8fafc; color: #0f172a; min-height: 100vh; }
-.card { background:white; border:1px solid #e2e8f0; border-radius: 1rem; padding: 0.75rem; box-shadow: 0 1px 2px rgba(2,6,23,0.05); }
-.btn { border:1px solid #cbd5e1; border-radius: 0.5rem; padding: 0.5rem 0.75rem; background: white; }
-.input { border:1px solid #cbd5e1; border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
-.code { background:#0b1220; color:#e2e8f0; border-radius: 0.75rem; padding: 0.75rem; }
-.hex { position: relative; background: white; border:1px solid #e2e8f0; filter: drop-shadow(0 1px 2px rgba(2,6,23,0.05)); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
-`;

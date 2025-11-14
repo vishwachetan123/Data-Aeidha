@@ -1,6 +1,43 @@
 /* SourceConnector.css — updated: wider + delete/disconnect UI */
-.sc2-root { max-width:calc(100% - sidebar); margin:28px auto; padding:20px; background:#ffffff; border-radius:12px; box-shadow:0 6px 24px rgba(16,24,40,0.06); color:#0f172a; font-family:Inter,system-ui,Arial; }
-.sc2-root.sc2-root-wide { max-width:calc(100% - sidebar); padding:26px; } /* widened */
+.sc2-root { 
+  position: fixed;
+  top: 55px;
+  left: 220px; /* Default sidebar width */
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(16,24,40,0.06);
+  color: #0f172a;
+  font-family: Inter, system-ui, Arial;
+  padding: 20px;
+  margin: 0;
+  overflow-y: auto;
+  transition: all 0.3s ease-in-out, left 0.3s ease-in-out;
+}
+
+/* Sidebar collapsed state */
+.sidebar-collapsed .sc2-root {
+  left: 60px;
+}
+
+.sc2-root.sc2-root-wide { 
+  padding: 26px;
+  max-width: 100%;
+}
+
+/* Ensure the content doesn't get too wide on large screens */
+@media (min-width: 1600px) {
+  .sc2-root {
+    left: calc(50% + 110px); /* Center with sidebar */
+    transform: translateX(-50%);
+    max-width: 1400px;
+  }
+  
+  .sidebar-collapsed .sc2-root {
+    left: calc(50% + 30px); /* Adjust for collapsed sidebar */
+  }
+}
 
 .sc2-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
 .sc2-header h2 { margin:0; font-size:20px; color:#0b1724; }

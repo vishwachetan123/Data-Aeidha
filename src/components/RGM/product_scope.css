@@ -1,20 +1,28 @@
-/* Main Container */
+/* Main Container - Matched to StoreMapping styling */
 .product-scoping-container {
-  position: absolute;
-  top: 0;
-  left: 230px;
-  width: calc(100vw - 230px);
-  height: 100vh;
-  padding: 20px;
-  box-sizing: border-box;
-  background-color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border-radius: 8px;
-  overflow: auto;
-  transform: scale(1);
-  transform-origin: top left;
-  border-bottom: none;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  position: fixed;
+  top: 55px;
+  left: 220px; /* Default sidebar width */
+  right: 0;
+  bottom: 0;
+  background-color: transparent;
+  display: flex;
+  flex-direction: column;
+  z-index: 900;
+  transition: all 0.3s ease-in-out, left 0.3s ease-in-out;
+  animation: fadeInOnly 0.4s ease-out;
+  overflow-y: auto;
+  padding: 20px 40px;
+}
+
+/* Sidebar collapsed state */
+.sidebar-collapsed .product-scoping-container {
+  left: 60px;
+}
+
+@keyframes fadeInOnly {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .product-scoping-container::-webkit-scrollbar {

@@ -128,15 +128,6 @@
   border: 1px solid #bbdefb;
 }
 
-/* Content area that takes remaining space */
-.dataflow-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0; /* Allow content to shrink */
-  gap: 20px; /* Add consistent spacing between sections */
-}
-
 .job-stats {
   margin-bottom: 20px;
   padding: 18px;
