@@ -1,0 +1,631 @@
+/* Power BI Inspired Data Structure Tab */
+.data-structure-tab-powerbi {
+  padding: 24px;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f8f9fa;
+  min-height: 100vh;
+  color: #323130;
+}
+
+/* Enhanced Header */
+.powerbi-header {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.title-section h1 {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: #323130;
+  background: linear-gradient(135deg, #0078d4, #00bcf2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dataset-info {
+  display: flex;
+  gap: 16px;
+}
+
+.info-item {
+  font-size: 13px;
+  color: #605e5c;
+  background: #f3f2f1;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-weight: 500;
+}
+
+.controls-section {
+  display: flex;
+  gap: 32px;
+}
+
+.filter-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #605e5c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.control-select {
+  padding: 8px 12px;
+  border: 1px solid #e1e5e9;
+  border-radius: 6px;
+  font-size: 13px;
+  background: white;
+  cursor: pointer;
+  min-width: 150px;
+}
+
+.control-select:focus {
+  outline: none;
+  border-color: #0078d4;
+}
+
+/* Main Content Layout */
+.main-content-powerbi {
+  display: flex;
+  gap: 24px;
+  margin-top: 24px;
+  width: 100%;
+}
+
+.charts-column {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-powerbi {
+  width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Power BI Chart Cards */
+.chart-card-powerbi {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.chart-header {
+  padding: 20px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.chart-header h3 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #323130;
+}
+
+.chart-container-powerbi {
+  padding: 16px 24px;
+  height: 200px;
+}
+
+/* Data Table Cards */
+.data-table-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.card-header-compact {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header-compact h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #323130;
+}
+
+.operations-count {
+  background: #f3f2f1;
+  color: #605e5c;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.export-btn {
+  padding: 6px 12px;
+  background: #0078d4;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.export-btn:hover {
+  background: #106ebe;
+}
+
+/* Column Header */
+.column-header-content {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #f0f9ff, #ffffff);
+}
+
+.column-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tag.data-type {
+  background: #f3f2f1;
+  color: #605e5c;
+}
+
+.tag.category {
+  background: #f0f9ff;
+  color: #0078d4;
+}
+
+.tag.quality {
+  background: #dff6dd;
+  color: #107c10;
+}
+
+.column-stats-overview {
+  display: flex;
+  gap: 24px;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #323130;
+  display: block;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #605e5c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Search and Filter */
+.search-filter-section {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 16px 12px 40px;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fafafa;
+  transition: all 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #0078d4;
+  background: white;
+  box-shadow: 0 0 0 2px rgba(0,120,212,0.1);
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #605e5c;
+  font-size: 16px;
+}
+
+.category-filter label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #605e5c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.category-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.category-select:focus {
+  outline: none;
+  border-color: #0078d4;
+}
+
+/* Operations List (Columns List) */
+.operations-list-compact {
+  padding: 8px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.operation-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid #f8f9fa;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.operation-item:hover {
+  background: #f8f9fa;
+}
+
+.operation-item.active {
+  background: #f0f9ff;
+  border-left: 3px solid #0078d4;
+}
+
+.operation-item:last-child {
+  border-bottom: none;
+}
+
+.operation-main {
+  flex: 1;
+}
+
+.operation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.operation-type {
+  font-size: 14px;
+  font-weight: 600;
+  color: #323130;
+}
+
+.operation-date {
+  font-size: 11px;
+  color: #605e5c;
+  background: #f3f2f1;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: 'Consolas', monospace;
+}
+
+.operation-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quality-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quality-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.quality-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: #323130;
+}
+
+.operation-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: #605e5c;
+}
+
+.status-indicator {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-indicator.success {
+  background: #dff6dd;
+  color: #107c10;
+}
+
+.status-indicator.warning {
+  background: #fff4ce;
+  color: #d83b01;
+}
+
+/* Table Container */
+.table-container {
+  overflow-x: auto;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0 16px 12px;
+}
+
+.powerbi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.powerbi-table.compact th,
+.powerbi-table.compact td {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.powerbi-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.region-cell {
+  font-weight: 600;
+  color: #323130;
+  background: #f8f9fa;
+}
+
+.pattern {
+  background: #dff6dd;
+  color: #107c10;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: 'Consolas', monospace;
+}
+
+/* Chart Row */
+.chart-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.chart-card-small {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  flex: 0 0 45%; /* Changed from flex: 1 to control width */
+  display: flex; /* Changed from inherit to flex */
+  flex-direction: column; /* Changed from inherit to column */
+  min-height: 300px;
+  width: 45%; /* Explicit width */
+  margin: 0 auto; /* Center the card */
+}
+
+.chart-container-enhanced {
+  padding: 16px;
+  height: 240px;
+  flex: 1;
+}
+
+/* Sample Data Preview */
+.sample-data-preview {
+  padding: 16px;
+  flex: 1;
+}
+
+.sample-values {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.sample-value {
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: 'Consolas', monospace;
+  border-left: 3px solid #0078d4;
+}
+
+.sample-more {
+  padding: 8px 12px;
+  background: #f3f2f1;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #605e5c;
+  text-align: center;
+  font-style: italic;
+}
+
+.no-data-message {
+  padding: 40px 20px;
+  text-align: center;
+  color: #605e5c;
+  font-style: italic;
+}
+
+/* Custom Tooltip */
+.power-bi-tooltip {
+  background: white;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.tooltip-header {
+  font-weight: 600;
+  color: #323130;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.tooltip-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tooltip-label {
+  font-size: 12px;
+  color: #605e5c;
+  min-width: 60px;
+}
+
+.tooltip-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: #323130;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .main-content-powerbi {
+    flex-direction: column;
+  }
+  
+  .sidebar-powerbi {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .data-structure-tab-powerbi {
+    padding: 16px;
+  }
+  
+  .header-content {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .controls-section {
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+  
+  .chart-row {
+    flex-direction: column;
+  }
+  
+  .column-header-content {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  
+  .column-stats-overview {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Scrollbar Styling */
+.operations-list-compact::-webkit-scrollbar,
+.table-container::-webkit-scrollbar,
+.sample-values::-webkit-scrollbar {
+  width: 6px;
+}
+
+.operations-list-compact::-webkit-scrollbar-track,
+.table-container::-webkit-scrollbar-track,
+.sample-values::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.operations-list-compact::-webkit-scrollbar-thumb,
+.table-container::-webkit-scrollbar-thumb,
+.sample-values::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.operations-list-compact::-webkit-scrollbar-thumb:hover,
+.table-container::-webkit-scrollbar-thumb:hover,
+.sample-values::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}

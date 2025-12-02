@@ -182,7 +182,7 @@
 }
 
 /* Header */
-.section h3{ cursor:pointer; padding:10px 8px; display:flex; align-items:center; gap:10px; font-size:15.5px; font-weight:500; border-radius:8px; transition:all .25s; margin:3px 0; position:relative; }
+.section h3{color: aliceblue; cursor:pointer; padding:10px 8px; display:flex; align-items:center; gap:10px; font-size:15.5px; font-weight:500; border-radius:8px; transition:all .25s; margin:3px 0; position:relative; }
 .section h3:hover{ background-color:var(--hover-color); transform:translateX(3px); }
 
 /* Inline svg container */

@@ -21,6 +21,7 @@ const Sidebar = ({
   onSelectProductScoping = () => {},
   onSelectPreModelling = () => {},
   onSelectDataMarket = () => {},
+  onSelectDataMarketplace = () => {},
   onSelectConnectionCheck = () => {},
   onSelectDataClean = () => {}
 }) => {
@@ -53,6 +54,7 @@ const Sidebar = ({
     dataFlow: "pipelineMonitor",
     dataFaq: "chatbot",
     dataProduct: "dataMarket",
+    dataMarketplace: "dataMarket",
     productScoping: "rgm",
     preModelling: "rgm",
     connectionCheck: "dataSource"
@@ -146,7 +148,10 @@ const Sidebar = ({
     {
       key: "dataMarket",
       title: "Data Market",
-      items: [{ id: "dataProduct", label: "Data Product", onClick: onSelectDataMarket }]
+      items: [
+        { id: "dataProduct", label: "Data Product", onClick: onSelectDataMarket },
+        { id: "dataMarketplace", label: "Market Place", onClick: onSelectDataMarketplace }
+      ]
     },
     {
       key: "dataQuality",
