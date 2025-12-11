@@ -1,539 +1,810 @@
-import React, { useEffect, useState } from "react";
-// Try to import axios normally, fallback to CDN if needed
-let axios;
-try {
-  axios = require('axios');
-} catch (e) {
-  // If axios is not found, create a simple fetch-based axios-like client
-  axios = {
-    get: async (url) => {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Network response was not ok');
-      return { data: await response.json() };
-    },
-    post: async (url, data) => {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      if (!response.ok) throw new Error('Network response was not ok');
-      return { data: await response.json() };
-    }
-  };
-  console.warn('Using fallback HTTP client. For better performance, run: npm install axios');
-}
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useDataSelectionContext } from "../../contexts/DataSelectionContext";
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area,
   ScatterChart, Scatter, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+  RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
+  FunnelChart, Funnel, Treemap, RadialBarChart, RadialBar,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LabelList
 } from "recharts";
+
+// Icons
+import { 
+  BarChartOutlined, 
+  TimelineOutlined, 
+  ScoreOutlined,
+  AddOutlined,
+  CloseOutlined,
+  SettingsOutlined,
+  UploadFileOutlined,
+  TableChartOutlined
+} from "@mui/icons-material";
+
 import "./DataInsights.css";
 
-const API = "http://localhost:8000";
-
+// EXTENSIVE LIGHT-THEME PALETTE
 const COLORS = [
-  "#8884d8", "#82ca9d", "#ffc658", "#ff8042"
+  "#0078D4", "#00B7C3", "#00CC6A", "#FFB900", "#F7630C", "#C239B3", "#E3008C", "#8764B8",
+  "#0099BC", "#2D7D9A", "#58D3F7", "#43B79E", "#107C10", "#7FA900", "#F2C811", "#FCE100",
+  "#D13438", "#FF4343", "#E74856", "#E81123", "#EA005E", "#C30052", "#E3008C", "#BF0077",
+  "#C239B3", "#9A0089", "#0078D7", "#0063B1", "#8E8CD8", "#6B69D6", "#8764B8", "#744DA9",
+  "#B146C2", "#881798", "#0099BC", "#2D7D9A", "#00B7C3", "#038387", "#00CC6A", "#107C10"
 ];
 
-function ChartCard({ chart, index, onUpdate, onDelete }) {
+// AVAILABLE CHART TYPES (Global Constant to fix ReferenceError)
+const CHART_TYPES = [
+  "BarChart", "LineChart", "AreaChart", "PieChart", 
+  "ScatterChart", "RadarChart", "FunnelChart", 
+  "RadialBarChart", "Treemap"
+];
+
+// --- 1. LOCAL "BACKEND" LOGIC ---
+const mockBackend = {
+  processCSV: (text) => {
+    const lines = text.split('\n').filter(line => line.trim() !== '');
+    if (lines.length === 0) return [];
+    const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+    
+    return lines.slice(1).map(line => {
+      const values = line.split(','); 
+      return headers.reduce((obj, header, index) => {
+        let val = values[index]?.trim().replace(/^"|"$/g, '');
+        if (!isNaN(val) && val !== '') val = Number(val);
+        obj[header] = val;
+        return obj;
+      }, {});
+    });
+  },
+
+  getColumns: (data) => {
+    if (!data || data.length === 0) return [];
+    return Object.keys(data[0]);
+  },
+
+  getKPIs: (data, column) => {
+    if (!data || !column) return [];
+    const val = data[0][column];
+    const isNum = typeof val === 'number';
+    return isNum ? ['Sum', 'Average', 'Min', 'Max', 'Count'] : ['Count', 'Unique Count'];
+  },
+
+  calculateKPI: (data, column, kpi) => {
+    if (!data) return 0;
+    const values = data.map(row => row[column]).filter(v => v !== undefined && v !== null && v !== '');
+    
+    switch(kpi) {
+      case 'Sum': return values.reduce((a, b) => a + Number(b), 0).toFixed(2);
+      case 'Average': return (values.reduce((a, b) => a + Number(b), 0) / values.length).toFixed(2);
+      case 'Min': return Math.min(...values.map(v => Number(v)));
+      case 'Max': return Math.max(...values.map(v => Number(v)));
+      case 'Count': return values.length;
+      case 'Unique Count': return new Set(values).size;
+      default: return 0;
+    }
+  }
+};
+
+// --- HELPER: MULTI-SELECT DROPDOWN ---
+function MultiSelect({ options, selected, onChange, label, disabled }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const toggleOption = (option) => {
+    const newSelected = selected.includes(option)
+      ? selected.filter(item => item !== option)
+      : [...selected, option];
+    onChange(newSelected);
+  };
+
+  return (
+    <div className="dataset-selector-wrapper" ref={containerRef} style={{ position: 'relative', width: '100%', marginTop: '5px' }}>
+      <div 
+        className={`dataset-selector ${disabled ? 'disabled' : ''}`} 
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+        style={{ 
+          cursor: disabled ? 'not-allowed' : 'pointer', 
+          background: disabled ? '#f3f2f1' : '#fff',
+          border: '1px solid #d1d1d1',
+          borderRadius: '4px',
+          padding: '6px 10px',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+        }}
+      >
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block', maxWidth: '90%', fontSize: '13px' }}>
+          {selected.length === 0 ? `Select ${label}` : `${selected.length} selected`}
+        </span>
+        <span style={{ fontSize: '0.7em', color: '#666' }}>▼</span>
+      </div>
+      
+      {isOpen && (
+        <div style={{
+          position: 'absolute', top: '100%', left: 0, width: '100%',
+          maxHeight: '200px', overflowY: 'auto',
+          background: 'white', border: '1px solid #0078D4',
+          zIndex: 1000, boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          borderRadius: '0 0 4px 4px'
+        }}>
+          {options.map(opt => (
+            <div 
+              key={opt} 
+              onClick={() => toggleOption(opt)}
+              style={{
+                padding: '8px 12px', cursor: 'pointer',
+                background: selected.includes(opt) ? '#EFF6FC' : 'transparent',
+                display: 'flex', alignItems: 'center', gap: '8px'
+              }}
+            >
+              <input type="checkbox" checked={selected.includes(opt)} readOnly style={{ cursor: 'pointer', accentColor: '#0078D4' }} />
+              <span style={{ fontSize: '13px' }}>{opt}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- HELPER: CUSTOM TOOLTIP ---
+const CustomTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div style={{
+        backgroundColor: '#fff',
+        border: '1px solid #E0E0E0',
+        padding: '8px 12px',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+        borderRadius: '4px',
+        fontSize: '12px',
+        fontFamily: 'Segoe UI'
+      }}>
+        <p style={{ margin: '0 0 5px', fontWeight: '600', color: '#323130' }}>{label}</p>
+        {payload.map((entry, index) => (
+          <div key={index} style={{ display: 'flex', alignItems: 'center', marginBottom: '3px' }}>
+            <span style={{ 
+              display: 'inline-block', width: '8px', height: '8px', 
+              borderRadius: '50%', backgroundColor: entry.color || entry.fill, marginRight: '8px' 
+            }}></span>
+            <span style={{ color: '#605E5C' }}>
+              {entry.name}: <span style={{ fontWeight: '600', color: '#201F1E' }}>{entry.value}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return null;
+};
+
+// --- CUSTOM CONTENT FOR TREEMAP ---
+const CustomizedTreemapContent = (props) => {
+  const { root, depth, x, y, width, height, index, name, value } = props;
+
+  return (
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        style={{
+          fill: COLORS[index % COLORS.length],
+          stroke: '#fff',
+          strokeWidth: 2 / (depth + 1e-10),
+          strokeOpacity: 1 / (depth + 1e-10),
+        }}
+      />
+      {width > 30 && height > 30 && (
+        <text
+          x={x + width / 2}
+          y={y + height / 2}
+          textAnchor="middle"
+          fill="#fff"
+          fontSize={10}
+          style={{pointerEvents: 'none'}}
+        >
+          {name}
+        </text>
+      )}
+    </g>
+  );
+};
+
+// --- 2. COMPONENTS ---
+
+function ChartCard({ chart, index, onUpdate, onDelete, localData, uploadedFileName }) {
   const [editMode, setEditMode] = useState(false);
   const [xColumn, setXColumn] = useState(chart.xColumn);
-  const [yColumn, setYColumn] = useState(chart.yColumn);
+  const [yColumns, setYColumns] = useState(chart.yColumns || [chart.yColumn]); 
   const [chartType, setChartType] = useState(chart.chartType);
-  const [columnOptions, setColumnOptions] = useState([]);
-  const [chartOptions, setChartOptions] = useState([]);
-
-  useEffect(() => {
-    axios.post(`${API}/columns`, { dataset_name: chart.dataset }).then(res => {
-      setColumnOptions(res.data.columns);
-    });
-  }, [chart.dataset]);
-
-  useEffect(() => {
-    if (xColumn && yColumn) {
-      axios.post(`${API}/suggest-charts`, {
-        dataset_name: chart.dataset,
-        x_column: xColumn,
-        y_column: yColumn
-      }).then(res => {
-        setChartOptions(res.data.charts);
-      });
-    }
-  }, [xColumn, yColumn]);
+  
+  const sourceData = chart.dataset === uploadedFileName ? localData : [];
+  const columnOptions = mockBackend.getColumns(sourceData);
 
   const saveEdit = () => {
-    axios.post(`${API}/get-data`, {
-      dataset_name: chart.dataset,
-      x_column: xColumn,
-      y_column: yColumn
-    }).then(res => {
-      onUpdate(index, {
-        ...chart,
-        xColumn,
-        yColumn,
-        chartType,
-        data: res.data
-      });
-      setEditMode(false);
-    });
+    onUpdate(index, { ...chart, xColumn, yColumns, chartType });
+    setEditMode(false);
   };
 
   const renderChart = () => {
-    const data = chart.data;
-    const xKey = chart.xColumn;
-    const yKey = chart.yColumn;
-    const groupedData = Object.values(
-      chart.data.reduce((acc, item) => {
-        const category = item[xKey];
-        const value = Number(item[yKey]);
+    const numericYColumns = yColumns.filter(col => {
+      const sample = sourceData.find(row => row[col] !== undefined && row[col] !== null)?.[col];
+      return typeof sample === 'number' && !isNaN(sample);
+    });
 
-        if (!category || isNaN(value)) return acc;
-
-        if (!acc[category]) {
-          acc[category] = { [xKey]: category, [yKey]: 0 };
+    const processedData = Object.values(
+      sourceData.reduce((acc, item) => {
+        const key = item[xColumn];
+        if (!key) return acc;
+        
+        if (!acc[key]) {
+          acc[key] = { [xColumn]: key }; 
+          numericYColumns.forEach(col => acc[key][col] = 0);
         }
-        acc[category][yKey] += value;
+
+        numericYColumns.forEach(col => {
+          const val = Number(item[col]);
+          if (!isNaN(val)) acc[key][col] += val;
+        });
 
         return acc;
       }, {})
-    );
+    ).slice(0, 50);
+
+    if (processedData.length === 0) return <div className="no-data" style={{display:'flex', alignItems:'center', justifyContent:'center', height:'100%', color:'#605E5C'}}>No Numeric Data Found</div>;
+
+    const CommonProps = { data: processedData, margin: { top: 20, right: 20, left: 10, bottom: 40 } };
+    const pieY = numericYColumns.length > 0 ? numericYColumns[0] : null;
 
     switch (chart.chartType) {
       case "BarChart":
         return (
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={groupedData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey={xKey} />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey={yKey}>
-                {groupedData.map((_, idx) => (
-                  <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
-                ))}
-              </Bar>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart {...CommonProps}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1DFDD" />
+              <XAxis dataKey={xColumn} tick={{fontSize: 10, fill: '#605E5C'}} axisLine={{stroke: '#E1DFDD'}} interval={0} angle={-45} textAnchor="end" />
+              <YAxis tick={{fontSize: 10, fill: '#605E5C'}} axisLine={{stroke: '#E1DFDD'}} width={35} />
+              <Tooltip content={<CustomTooltip />} cursor={{fill: '#F3F2F1'}} />
+              <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+              {numericYColumns.map((col, i) => (
+                <Bar key={col} dataKey={col} name={col} fill={numericYColumns.length > 1 ? COLORS[i % COLORS.length] : undefined} radius={[2, 2, 0, 0]}>
+                   {numericYColumns.length === 1 && processedData.map((entry, index) => (
+                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                   ))}
+                   {numericYColumns.length === 1 && <LabelList dataKey={col} position="top" fontSize={10} fill="#605E5C" />}
+                </Bar>
+              ))}
             </BarChart>
           </ResponsiveContainer>
         );
       case "LineChart":
         return (
-          <ResponsiveContainer width="100%" height={250}>
-            <LineChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey={xKey} />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey={yKey}
-                stroke="#8884d8"
-                strokeWidth={2.5}
-                dot={{ r: 4 }}
-              />
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart {...CommonProps}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1DFDD" />
+              <XAxis dataKey={xColumn} tick={{fontSize: 10, fill: '#605E5C'}} axisLine={{stroke: '#E1DFDD'}} interval={0} angle={-45} textAnchor="end" />
+              <YAxis tick={{fontSize: 10, fill: '#605E5C'}} axisLine={{stroke: '#E1DFDD'}} width={35} />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+              {numericYColumns.map((col, i) => (
+                <Line key={col} type="monotone" dataKey={col} name={col} stroke={COLORS[i % COLORS.length]} strokeWidth={2} dot={{r: 3, fill: '#fff', strokeWidth: 2}} activeDot={{r: 5}} />
+              ))}
             </LineChart>
           </ResponsiveContainer>
         );
       case "AreaChart":
         return (
-          <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey={xKey} />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Area
-                type="monotone"
-                dataKey={yKey}
-                stroke="#bfa046"
-                fill="#f0e7d8"
-              />
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart {...CommonProps}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1DFDD" />
+              <XAxis dataKey={xColumn} tick={{fontSize: 10, fill: '#605E5C'}} axisLine={{stroke: '#E1DFDD'}} interval={0} angle={-45} textAnchor="end" />
+              <YAxis tick={{fontSize: 10, fill: '#605E5C'}} axisLine={{stroke: '#E1DFDD'}} width={35} />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+              {numericYColumns.map((col, i) => (
+                <Area key={col} type="monotone" dataKey={col} name={col} stroke={COLORS[i % COLORS.length]} fill={COLORS[i % COLORS.length]} fillOpacity={0.2} />
+              ))}
             </AreaChart>
           </ResponsiveContainer>
         );
-      case "ScatterChart":
-        return (
-          <ResponsiveContainer width="100%" height={250}>
-            <ScatterChart>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey={xKey} name={xKey} />
-              <YAxis dataKey={yKey} name={yKey} />
-              <Tooltip />
-              <Legend />
-              <Scatter name={yKey} data={data} fill="#8884d8" />
-            </ScatterChart>
-          </ResponsiveContainer>
-        );
       case "PieChart":
+        if (!pieY) return <div className="no-data" style={{padding:'20px', fontSize:'12px', color:'#999'}}>Select a numeric column</div>;
         return (
-          <ResponsiveContainer width="100%" height={250}>
+          <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Tooltip />
-              <Legend />
-              <Pie data={groupedData} dataKey={yKey} nameKey={xKey} cx="50%" cy="50%" outerRadius={80}>
-                {groupedData.map((_, idx) => (
-                  <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend wrapperStyle={{ fontSize: '10px' }} verticalAlign="bottom" height={36}/>
+              <Pie 
+                data={processedData} 
+                dataKey={pieY}      
+                nameKey={xColumn}   
+                cx="50%" 
+                cy="45%" 
+                innerRadius={35} 
+                outerRadius={65} 
+                paddingAngle={2}
+                stroke="#fff"
+                strokeWidth={2}
+              >
+                {processedData.map((_, idx) => (
+                  <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
                 ))}
               </Pie>
             </PieChart>
           </ResponsiveContainer>
         );
-      default:
-        return <p>Unsupported chart type</p>;
+      case "ScatterChart":
+        if (!pieY) return <div className="no-data">Select Y Axis</div>;
+        return (
+          <ResponsiveContainer width="100%" height="100%">
+            <ScatterChart {...CommonProps}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1DFDD" />
+              <XAxis type="category" dataKey={xColumn} name={xColumn} tick={{fontSize: 10, fill: '#605E5C'}} axisLine={{stroke: '#E1DFDD'}} interval={0} angle={-45} textAnchor="end" height={50} />
+              <YAxis type="number" tick={{fontSize: 10, fill: '#605E5C'}} axisLine={{stroke: '#E1DFDD'}} width={35} />
+              <Tooltip cursor={{strokeDasharray: '3 3'}} content={<CustomTooltip />} />
+              <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+              {numericYColumns.map((col, i) => (
+                <Scatter key={col} name={col} data={processedData} fill={COLORS[i % COLORS.length]} />
+              ))}
+            </ScatterChart>
+          </ResponsiveContainer>
+        );
+      case "RadarChart":
+        return (
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={processedData}>
+              <PolarGrid stroke="#E1DFDD" />
+              <PolarAngleAxis dataKey={xColumn} tick={{fontSize: 10, fill: '#605E5C'}} />
+              <PolarRadiusAxis angle={30} domain={[0, 'auto']} tick={{fontSize: 10, fill: '#605E5C'}} />
+              {numericYColumns.map((col, i) => (
+                <Radar key={col} name={col} dataKey={col} stroke={COLORS[i % COLORS.length]} fill={COLORS[i % COLORS.length]} fillOpacity={0.4} />
+              ))}
+              <Legend wrapperStyle={{ fontSize: '10px' }} />
+              <Tooltip content={<CustomTooltip />} />
+            </RadarChart>
+          </ResponsiveContainer>
+        );
+      case "FunnelChart":
+        if (!pieY) return <div className="no-data" style={{padding:'20px', fontSize:'12px', color:'#999'}}>Funnel needs a numeric column</div>;
+        const sortedData = [...processedData].sort((a, b) => b[pieY] - a[pieY]);
+        return (
+           <ResponsiveContainer width="100%" height="100%">
+            <FunnelChart>
+              <Tooltip content={<CustomTooltip />} />
+              <Funnel
+                dataKey={pieY}
+                data={sortedData}
+                isAnimationActive
+              >
+                {sortedData.map((_, idx) => (
+                  <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
+                ))}
+                <LabelList position="right" fill="#605E5C" stroke="none" dataKey={xColumn} fontSize={10} />
+              </Funnel>
+            </FunnelChart>
+          </ResponsiveContainer>
+        );
+      case "RadialBarChart":
+         if (!pieY) return <div className="no-data" style={{padding:'20px', fontSize:'12px', color:'#999'}}>Radial needs a numeric column</div>;
+         return (
+          <ResponsiveContainer width="100%" height="100%">
+            <RadialBarChart cx="50%" cy="50%" innerRadius="20%" outerRadius="90%" barSize={10} data={processedData}>
+              <RadialBar
+                minAngle={15}
+                label={{ position: 'insideStart', fill: '#fff', fontSize: '10px' }}
+                background
+                clockWise
+                dataKey={pieY}
+              >
+                 {processedData.map((_, idx) => (
+                  <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
+                ))}
+              </RadialBar>
+              <Legend iconSize={10} wrapperStyle={{ fontSize: '10px' }} layout="vertical" verticalAlign="middle" align="right" />
+              <Tooltip content={<CustomTooltip />} />
+            </RadialBarChart>
+          </ResponsiveContainer>
+         );
+      case "Treemap":
+         if (!pieY) return <div className="no-data" style={{padding:'20px', fontSize:'12px', color:'#999'}}>Treemap needs a numeric column</div>;
+         const treeData = processedData.map((item, index) => ({
+             name: item[xColumn],
+             size: item[pieY],
+             fill: COLORS[index % COLORS.length]
+         }));
+         return (
+            <ResponsiveContainer width="100%" height="100%">
+              <Treemap
+                data={treeData}
+                dataKey="size"
+                aspectRatio={4 / 3}
+                stroke="#fff"
+                content={<CustomizedTreemapContent />}
+              >
+                 <Tooltip />
+              </Treemap>
+            </ResponsiveContainer>
+         );
+      default: return null;
     }
   };
 
   return (
-    <div className="chart-card">
-      <h4>{chart.chartType} – {chart.dataset}</h4>
-      {renderChart()}
-      <div className="edit-buttons">
-        <button onClick={() => setEditMode(!editMode)}>Edit</button>
-        <button onClick={() => onDelete(index)}>Delete</button>
+    <div className="chart-card" style={{ 
+      height: '280px', 
+      width: '100%',
+      position: 'relative', 
+      resize: 'both', 
+      overflow: 'hidden',
+      display: 'flex', flexDirection: 'column',
+      border: '1px solid #E0E0E0', borderRadius: '4px', background: '#fff',
+      boxShadow: '0 1.6px 3.6px 0 rgba(0,0,0,0.132)'
+    }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #F3F2F1' }}>
+        <div>
+          <h3 style={{margin: 0, fontSize: '14px', fontWeight: '600', color: '#242424', fontFamily: 'Segoe UI' }}>
+            {yColumns.join(', ')} by {chart.xColumn}
+          </h3>
+          <span style={{fontSize: '11px', color: '#616161'}}>{chart.dataset}</span>
+        </div>
+        <div style={{display: 'flex', gap: '8px'}}>
+          <button onClick={() => setEditMode(!editMode)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#616161' }}><SettingsOutlined fontSize="small" /></button>
+          <button onClick={() => onDelete(index)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#616161' }}><CloseOutlined fontSize="small" /></button>
+        </div>
       </div>
+      
+      <div style={{ flex: 1, minHeight: 0, padding: '10px' }}>
+        {renderChart()}
+      </div>
+
       {editMode && (
-        <div className="controls">
-          <select value={xColumn} onChange={e => setXColumn(e.target.value)}>
-            <option value="">X Axis</option>
-            {columnOptions.map(col => (
-              <option key={col} value={col}>{col}</option>
-            ))}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(255,255,255,0.98)', zIndex: 20, padding: '20px',
+          display: 'flex', flexDirection: 'column', gap: '10px', justifyContent: 'center'
+        }}>
+          <h4 style={{margin: '0 0 5px 0', fontSize: '14px', color: '#0078D4'}}>Edit Visual</h4>
+          
+          <label style={{fontSize: '12px', fontWeight: '600', color: '#323130'}}>X-Axis</label>
+          <select value={xColumn} onChange={e => setXColumn(e.target.value)} className="pbi-select" style={{width: '100%'}}>
+            {columnOptions.map(col => <option key={col} value={col}>{col}</option>)}
           </select>
-          <select value={yColumn} onChange={e => setYColumn(e.target.value)}>
-            <option value="">Y Axis</option>
-            {columnOptions.map(col => (
-              <option key={col} value={col}>{col}</option>
-            ))}
+
+          <label style={{fontSize: '12px', fontWeight: '600', color: '#323130'}}>Y-Axis (Multi)</label>
+          <MultiSelect 
+            options={columnOptions} 
+            selected={yColumns} 
+            onChange={setYColumns} 
+            label="Y-Axis" 
+            disabled={false}
+          />
+
+          <label style={{fontSize: '12px', fontWeight: '600', color: '#323130'}}>Type</label>
+          <select value={chartType} onChange={e => setChartType(e.target.value)} className="pbi-select" style={{width: '100%'}}>
+            {CHART_TYPES.map(c => <option key={c} value={c}>{c.replace('Chart', '')}</option>)}
           </select>
-          <select value={chartType} onChange={e => setChartType(e.target.value)}>
-            <option value="">Chart Type</option>
-            {chartOptions.map(c => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-          <button onClick={saveEdit}>Save</button>
+
+          <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+            <button onClick={saveEdit} className="refresh-btn" style={{ flex: 1, padding: '6px', background:'#0078D4', color:'white' }}>Update</button>
+            <button onClick={() => setEditMode(false)} className="refresh-btn" style={{ flex: 1, background: '#E1DFDD', color: '#323130', padding: '6px' }}>Cancel</button>
+          </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function KpiCard({ item, index, onDelete }) {
+  return (
+    <div className="metric-card" style={{ 
+      position: 'relative', minWidth: '200px', flex: '1 1 200px',
+      padding: '16px', borderRadius: '4px', border: '1px solid #E0E0E0',
+      background: '#fff', boxShadow: '0 1.6px 3.6px 0 rgba(0,0,0,0.132)'
+    }}>
+      <button 
+        onClick={() => onDelete(index)}
+        style={{
+          position: 'absolute', top: '8px', right: '8px',
+          background: 'none', border: 'none', cursor: 'pointer', color: '#A19F9D'
+        }}
+      >
+        <CloseOutlined fontSize="small" />
+      </button>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <span style={{fontSize: '13px', color: '#616161', marginBottom: '4px'}}>{item.title}</span>
+        <span style={{fontSize: '32px', fontWeight: '600', color: '#201F1E', letterSpacing: '-0.5px'}}>{item.value}</span>
+        <span style={{fontSize: '11px', color: '#8A8886', marginTop: '8px'}}>
+          {item.dataset}
+        </span>
+      </div>
     </div>
   );
 }
 
 export default function DataInsights() {
-  const [datasets, setDatasets] = useState([]);
-  const [tab, setTab] = useState("kpi");
   const [charts, setCharts] = useState([]);
-  
-  const {
-    fileContentDict,
-    setFileContentDict,
-    selectedRegion,
-    selectedCountry,
-    selectedCustomer,
-    selectedSourceData
-  } = useDataSelectionContext();
-
-  const [selectedDataset, setSelectedDataset] = useState("");
-  const [columns, setColumns] = useState([]);
-  const [selectedColumn, setSelectedColumn] = useState("");
-  const [kpis, setKpis] = useState([]);
-  const [selectedKpi, setSelectedKpi] = useState("");
-  const [kpiPreview, setKpiPreview] = useState(null);
   const [dashboardKpis, setDashboardKpis] = useState([]);
+  const [datasets, setDatasets] = useState([]);
+  const [localData, setLocalData] = useState(null);
+  const [uploadedFileName, setUploadedFileName] = useState(""); 
+  const [showBuilder, setShowBuilder] = useState(true); 
   
-  useEffect(() => {
-    if (selectedRegion && selectedCountry && selectedCustomer && selectedSourceData) {
-      fetch(
-        `http://localhost:8000/api/files-with-content?region=${encodeURIComponent(selectedRegion)}&country=${encodeURIComponent(selectedCountry)}&customer=${encodeURIComponent(selectedCustomer)}&source=${encodeURIComponent(selectedSourceData)}`
-      )
-        .then((res) => res.json())
-        .then((data) => {
-          setFileContentDict(data);
-          fetch("http://localhost:8000/datasets").then((res) => res.json())
-            .then((data) => {setDatasets(data);});
-          console.log("Fetched Datasets:", datasets);
-        });
-    }
-  }, [selectedRegion, selectedCountry, selectedCustomer, selectedSourceData]);
+  // Builder State
+  const [builderType, setBuilderType] = useState('kpi'); 
+  const [selectedDataset, setSelectedDataset] = useState("");
+  const [selectedColumn, setSelectedColumn] = useState(""); 
+  const [selectedMetric, setSelectedMetric] = useState(""); 
+  const [selectedXAxis, setSelectedXAxis] = useState(""); 
+  const [selectedYColumns, setSelectedYColumns] = useState([]); 
+  const [selectedChartType, setSelectedChartType] = useState("BarChart");
 
-  useEffect(() => {
-    if (selectedDataset && fileContentDict[selectedDataset]?.columns?.length > 0) {
-      setColumns(fileContentDict[selectedDataset].columns.sort());
+  const { fileContentDict } = useDataSelectionContext();
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const parsedData = mockBackend.processCSV(evt.target.result);
+      setLocalData(parsedData);
+      
+      const fileName = file.name;
+      setUploadedFileName(fileName);
+      setDatasets([fileName]);
+      setSelectedDataset(fileName);
+    };
+    reader.readAsText(file);
+  };
+
+  const columns = useMemo(() => {
+    if (selectedDataset === uploadedFileName && localData) {
+      return mockBackend.getColumns(localData);
+    }
+    return [];
+  }, [selectedDataset, uploadedFileName, localData]);
+
+  const kpiOptions = useMemo(() => {
+    if (selectedDataset === uploadedFileName && localData) {
+      return mockBackend.getKPIs(localData, selectedColumn);
+    }
+    return [];
+  }, [selectedDataset, selectedColumn, uploadedFileName, localData]);
+
+  const handleAddVisual = () => {
+    if (builderType === 'kpi') {
+      const val = mockBackend.calculateKPI(localData, selectedColumn, selectedMetric);
+      setDashboardKpis([...dashboardKpis, {
+        title: `${selectedMetric} of ${selectedColumn}`,
+        value: val,
+        dataset: selectedDataset,
+        column: selectedColumn
+      }]);
     } else {
-      setColumns([]);
+      setCharts([...charts, {
+        dataset: selectedDataset,
+        xColumn: selectedXAxis,
+        yColumns: selectedYColumns, 
+        chartType: selectedChartType,
+        data: localData 
+      }]);
     }
-  }, [selectedDataset, fileContentDict]);
-
-  useEffect(() => {
-    if (selectedDataset && selectedColumn) {
-      fetch("http://localhost:8000/kpis", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dataset_name: selectedDataset, column_name: selectedColumn })
-      })
-        .then(res => res.json())
-        .then(data => setKpis(data.kpis));
-    }
-  }, [selectedColumn, selectedDataset]);
-
-  const addChart = (chart) => setCharts(prev => [...prev, chart]);
-  const updateChart = (idx, updated) => {
-    setCharts(prev => prev.map((c, i) => (i === idx ? updated : c)));
-  };
-  const deleteChart = (idx) => {
-    setCharts(prev => prev.filter((_, i) => i !== idx));
-  };
-  const generateKPI = () => {
-    if (!selectedDataset || !selectedKpi) return;
-    fetch("http://localhost:8000/kpi-value", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ dataset_name: selectedDataset, kpi_name: selectedKpi })
-    })
-      .then(res => res.json())
-      .then(data => {
-        setKpiPreview({
-          title: selectedKpi,
-          value: data.value,
-          dataset: selectedDataset,
-          column: selectedColumn
-        });
-      });
-  };
-
-  const addToDashboard = () => {
-    if (kpiPreview) setDashboardKpis([...dashboardKpis, kpiPreview]);
-  };
-
-  const updateDashboardKpi = (index, updated) => {
-    const newList = [...dashboardKpis];
-    newList[index] = updated;
-    setDashboardKpis(newList);
   };
 
   return (
-    <div className="app-container">
-      <div className="tab-selector">
-        <button className={tab === "kpi" ? "active" : ""} onClick={() => setTab("kpi")}>Performance Indicators</button>
-        <button className={tab === "viz" ? "active" : ""} onClick={() => setTab("viz")}>Critical Data Insights</button>
-      </div>
-      {tab === "kpi" ? (
-        <div className="panel">
-          <h2>KPI Dashboard</h2>
-          <div className="controls">
-            <select value={selectedDataset} onChange={e => setSelectedDataset(e.target.value)}>
-              <option value="">Select the dataset</option>
-              {fileContentDict && Object.keys(fileContentDict).map(filename => (
-                <option key={filename} value={filename}>{filename}</option>
-              ))}
-            </select>
-            <select value={selectedColumn} onChange={e => setSelectedColumn(e.target.value)}>
-              <option value="">Select Column</option>
-              {columns.map(col => (<option key={col} value={col}>{col}</option>))}
-            </select>
-            <select value={selectedKpi} onChange={e => setSelectedKpi(e.target.value)}>
-              <option value="">Select KPI</option>
-              {kpis.map(k => <option key={k} value={k}>{k}</option>)}
-            </select>
-            <button onClick={generateKPI}>Generate KPI Card</button>
-          </div>
-          {/* Static KPI Preview Card */}
-          <div className="kpi-preview">
-            {kpiPreview ? (
-              <>
-                <h3>{kpiPreview.title}</h3>
-                <p>{kpiPreview.value}</p>
-                <button onClick={addToDashboard}>Add to Dashboard</button>
-              </>
-            ) : (
-              <p>Select dataset, column, and KPI to preview</p>
-            )}
-          </div>
-          {/* Add scroll bar if items become more */}
-          <div className="matrix" style={{ maxHeight: "350px", overflowY: dashboardKpis.length > 4 ? "auto" : "visible" }}>
-            {dashboardKpis.map((item, index) => (
-              <KpiCard
-                key={index}
-                item={item}
-                index={index}
-                updateDashboardKpi={updateDashboardKpi}
-                datasets={datasets}
-              />
-            ))}
-          </div>
+    <div className="dashboard-content" style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden', fontFamily: 'Segoe UI, sans-serif' }}>
+      
+      {/* 1. Header */}
+      <div className="dashboard-header" style={{ height: '54px', flexShrink: 0, zIndex: 100, borderBottom: '1px solid #E0E0E0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', backgroundColor: '#fff' }}>
+        <div className="header-left" style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+           <TableChartOutlined style={{color: '#0078D4'}} />
+           <h1 style={{fontSize: '16px', fontWeight: '600', color: '#201F1E', margin: 0}}>Data Insights Studio</h1>
         </div>
-      ) : (
-        <div className="panel">
-          <h2>Data Visualization</h2>
-          <ChartBuilder datasets={datasets} onAdd={addChart} />
-          {/* Add scroll bar if items become more */}
-          <div className="chart-grid" style={{ maxHeight: "350px", overflowY: charts.length > 4 ? "auto" : "visible" }}>
+        <div className="header-right" style={{display: 'flex', gap: '10px'}}>
+          <label className="refresh-btn" style={{ 
+            cursor: 'pointer', background: '#FFFFFF', color: '#0078D4', border: '1px solid #0078D4',
+            display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', fontSize: '13px', borderRadius: '2px'
+          }}>
+             <UploadFileOutlined fontSize="small" />
+             Upload Local CSV
+            <input type="file" accept=".csv" onChange={handleFileUpload} style={{ display: 'none' }} />
+          </label>
+          <button className="refresh-btn" onClick={() => setShowBuilder(!showBuilder)} style={{
+            background: showBuilder ? '#EFF6FC' : '#fff', border: '1px solid #E1DFDD', color: '#323130',
+             display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', fontSize: '13px', borderRadius: '2px'
+          }}>
+            {showBuilder ? 'Hide Builder' : 'Add Visual'}
+          </button>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', flex: 1, overflow: 'hidden', backgroundColor: '#F3F2F1' }}>
+        
+        {/* 2. Visual Builder Sidebar (Collapsible) */}
+        <div style={{ 
+          width: showBuilder ? '280px' : '60px', 
+          flexShrink: 0, background: '#FFFFFF', 
+          borderRight: '1px solid #E0E0E0',
+          overflowY: 'auto', 
+          boxShadow: '2px 0 6px rgba(0,0,0,0.05)',
+          transition: 'width 0.3s ease',
+          padding: showBuilder ? '16px' : '16px 0',
+          display: 'flex', flexDirection: 'column', alignItems: 'center'
+        }}>
+          
+          {showBuilder ? (
+            <>
+              {/* Full Builder UI */}
+              <h3 style={{ marginTop: 0, marginBottom: '16px', fontSize: '14px', textTransform: 'uppercase', color: '#605E5C', fontWeight: '600', width: '100%' }}>BUILD VISUAL</h3>
+              
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', width: '100%' }}>
+                <button 
+                  onClick={() => setBuilderType('kpi')}
+                  style={{ 
+                    flex: 1, padding: '10px', 
+                    border: builderType === 'kpi' ? '1px solid #0078D4' : '1px solid #E1DFDD', 
+                    background: builderType === 'kpi' ? '#EFF6FC' : '#FFF', 
+                    cursor: 'pointer', fontSize: '12px', fontWeight: '600',
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', borderRadius: '4px'
+                  }}
+                >
+                  <ScoreOutlined fontSize="small" style={{color: builderType === 'kpi' ? '#0078D4' : '#605E5C'}} />
+                  Performance
+                </button>
+                <button 
+                  onClick={() => setBuilderType('chart')}
+                  style={{ 
+                    flex: 1, padding: '10px', 
+                    border: builderType === 'chart' ? '1px solid #0078D4' : '1px solid #E1DFDD', 
+                    background: builderType === 'chart' ? '#EFF6FC' : '#FFF', 
+                    cursor: 'pointer', fontSize: '12px', fontWeight: '600',
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', borderRadius: '4px'
+                  }}
+                >
+                  <BarChartOutlined fontSize="small" style={{color: builderType === 'chart' ? '#0078D4' : '#605E5C'}} />
+                  Insight
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 600, color: '#323130', display: 'block', marginBottom: '4px' }}>DATASET</label>
+                  <select value={selectedDataset} onChange={e => setSelectedDataset(e.target.value)} className="dataset-selector" style={{ width: '100%', padding: '6px' }}>
+                    <option value="">Select Data</option>
+                    {datasets.map(d => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                </div>
+
+                {builderType === 'kpi' ? (
+                  <>
+                    <div>
+                      <label style={{ fontSize: '12px', fontWeight: 600, color: '#323130', display: 'block', marginBottom: '4px' }}>FIELD</label>
+                      <select value={selectedColumn} onChange={e => setSelectedColumn(e.target.value)} className="dataset-selector" style={{ width: '100%', padding: '6px' }}>
+                        <option value="">Select Column</option>
+                        {columns.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '12px', fontWeight: 600, color: '#323130', display: 'block', marginBottom: '4px' }}>AGGREGATION</label>
+                      <select value={selectedMetric} onChange={e => setSelectedMetric(e.target.value)} className="dataset-selector" style={{ width: '100%', padding: '6px' }}>
+                        <option value="">Select Function</option>
+                        {kpiOptions.map(k => <option key={k} value={k}>{k}</option>)}
+                      </select>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label style={{ fontSize: '12px', fontWeight: 600, color: '#323130', display: 'block', marginBottom: '4px' }}>X-AXIS (CATEGORY)</label>
+                      <select value={selectedXAxis} onChange={e => setSelectedXAxis(e.target.value)} className="dataset-selector" style={{ width: '100%', padding: '6px' }}>
+                        <option value="">Select X Axis</option>
+                        {columns.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '12px', fontWeight: 600, color: '#323130', display: 'block', marginBottom: '4px' }}>Y-AXIS (VALUES)</label>
+                      <MultiSelect 
+                        options={columns} 
+                        selected={selectedYColumns} 
+                        onChange={setSelectedYColumns} 
+                        label="Select Y Axis" 
+                        disabled={!selectedDataset}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '12px', fontWeight: 600, color: '#323130', display: 'block', marginBottom: '4px' }}>VISUAL TYPE</label>
+                      <select value={selectedChartType} onChange={e => setSelectedChartType(e.target.value)} className="dataset-selector" style={{ width: '100%', padding: '6px' }}>
+                        {/* USE GLOBAL CHART_TYPES CONSTANT */}
+                        {CHART_TYPES.map(c => (
+                          <option key={c} value={c}>{c.replace('Chart', '')}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
+                )}
+
+                <button 
+                  className="refresh-btn" 
+                  style={{ 
+                    width: '100%', justifyContent: 'center', marginTop: '20px', 
+                    background: (!selectedDataset || (builderType === 'kpi' && !selectedMetric) || (builderType === 'chart' && (!selectedXAxis || selectedYColumns.length === 0))) ? '#F3F2F1' : '#0078D4',
+                    color: (!selectedDataset || (builderType === 'kpi' && !selectedMetric) || (builderType === 'chart' && (!selectedXAxis || selectedYColumns.length === 0))) ? '#A19F9D' : '#FFF',
+                    border: 'none', padding: '10px'
+                  }}
+                  onClick={handleAddVisual}
+                  disabled={!selectedDataset || (builderType === 'kpi' && !selectedMetric) || (builderType === 'chart' && (!selectedXAxis || selectedYColumns.length === 0))}
+                >
+                  <AddOutlined fontSize="small" style={{marginRight: '5px'}}/> Add to Dashboard
+                </button>
+              </div>
+            </>
+          ) : (
+            // Mini Sidebar Icons
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '10px' }}>
+              <div title="Performance Indicators" style={{ cursor: 'pointer', padding: '10px', borderRadius: '4px', background: builderType === 'kpi' ? '#EFF6FC' : 'transparent', color: builderType === 'kpi' ? '#0078D4' : '#605E5C' }} onClick={() => { setBuilderType('kpi'); setShowBuilder(true); }}>
+                <ScoreOutlined fontSize="medium" />
+              </div>
+              <div title="Critical Data Insights" style={{ cursor: 'pointer', padding: '10px', borderRadius: '4px', background: builderType === 'chart' ? '#EFF6FC' : 'transparent', color: builderType === 'chart' ? '#0078D4' : '#605E5C' }} onClick={() => { setBuilderType('chart'); setShowBuilder(true); }}>
+                <BarChartOutlined fontSize="medium" />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 3. Report Canvas */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
+          
+          {/* KPI Row */}
+          {dashboardKpis.length > 0 && (
+            <div className="metrics-grid" style={{ marginBottom: '24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>
+              {dashboardKpis.map((item, index) => (
+                <KpiCard key={index} item={item} index={index} onDelete={(i) => setDashboardKpis(prev => prev.filter((_, idx) => idx !== i))} />
+              ))}
+            </div>
+          )}
+
+          {/* Charts Grid */}
+          <div className="charts-row" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', 
+            gap: '16px',
+            alignItems: 'start'
+          }}>
             {charts.map((chart, idx) => (
               <ChartCard
                 key={idx}
                 chart={chart}
                 index={idx}
-                onUpdate={updateChart}
-                onDelete={deleteChart}
+                localData={localData}
+                uploadedFileName={uploadedFileName}
+                onUpdate={(i, updated) => setCharts(prev => prev.map((c, idx) => idx === i ? updated : c))}
+                onDelete={(i) => setCharts(prev => prev.filter((_, idx) => idx !== i))}
               />
             ))}
           </div>
+
+          {dashboardKpis.length === 0 && charts.length === 0 && (
+            <div style={{ 
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              height: '80%', color: '#605E5C'
+            }}>
+              <div style={{ background: '#fff', padding: '40px 60px', borderRadius: '8px', border: '1px dashed #C8C6C4', textAlign: 'center' }}>
+                <TimelineOutlined style={{ fontSize: '48px', color: '#0078D4', marginBottom: '16px' }} />
+                <h3 style={{ margin: '0 0 8px 0', color: '#323130' }}>Start building your report</h3>
+                <p style={{ margin: 0, fontSize: '14px' }}>Upload a dataset and use the builder to add visuals.</p>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </div>
-  );
-}
-
-function ChartBuilder({ datasets, onAdd }) {
-  const [dataset, setDataset] = useState("");
-  const [xColumn, setXColumn] = useState("");
-  const [yColumn, setYColumn] = useState("");
-  const [chartType, setChartType] = useState("");
-  const [columns, setColumns] = useState([]);
-  const [suggestedCharts, setSuggestedCharts] = useState([]);
-
-  useEffect(() => {
-    if (dataset) {
-      axios.post(`${API}/columns`, { dataset_name: dataset }).then(res => {
-        setColumns(res.data.columns);
-      });
-    }
-  }, [dataset]);
-
-  useEffect(() => {
-    if (xColumn && yColumn) {
-      axios.post(`${API}/suggest-charts`, {
-        dataset_name: dataset,
-        x_column: xColumn,
-        y_column: yColumn
-      }).then(res => setSuggestedCharts(res.data.charts));
-    }
-  }, [xColumn, yColumn]);
-
-  const generateChart = () => {
-    axios.post(`${API}/get-data`, {
-      dataset_name: dataset,
-      x_column: xColumn,
-      y_column: yColumn
-    }).then(res => {
-      onAdd({
-        dataset,
-        xColumn,
-        yColumn,
-        chartType,
-        data: res.data
-      });
-    });
-  };
-
-  return (
-    <div className="controls">
-      <select value={dataset} onChange={e => setDataset(e.target.value)}>
-        <option value="">Select Dataset</option>
-        {datasets.map(ds => <option key={ds} value={ds}>{ds}</option>)}
-      </select>
-      <select value={xColumn} onChange={e => setXColumn(e.target.value)}>
-        <option value="">X Axis</option>
-        {columns.map(col => <option key={col} value={col}>{col}</option>)}
-      </select>
-      <select value={yColumn} onChange={e => setYColumn(e.target.value)}>
-        <option value="">Y Axis</option>
-        {columns.map(col => <option key={col} value={col}>{col}</option>)}
-      </select>
-      <select value={chartType} onChange={e => setChartType(e.target.value)}>
-        <option value="">Chart Type</option>
-        {suggestedCharts.map(c => <option key={c} value={c}>{c}</option>)}
-      </select>
-      <button disabled={!dataset || !xColumn || !yColumn || !chartType} onClick={generateChart}>
-        Generate Chart
-      </button>
-    </div>
-  );
-}
-
-function KpiCard({ item, index, updateDashboardKpi, datasets }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [newTitle, setNewTitle] = useState(item.title);
-  const [dataset, setDataset] = useState(item.dataset);
-  const [columns, setColumns] = useState([]);
-  const [column, setColumn] = useState(item.column);
-  const [kpis, setKpis] = useState([]);
-  const [kpi, setKpi] = useState(item.title);
-
-  useEffect(() => {
-    fetch("http://localhost:8000/columns", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ dataset_name: dataset })
-    })
-      .then(res => res.json())
-      .then(data => setColumns(data.columns));
-  }, [dataset]);
-
-  useEffect(() => {
-    fetch("http://localhost:8000/kpis", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ dataset_name: dataset, column_name: column })
-    })
-      .then(res => res.json())
-      .then(data => setKpis(data.kpis));
-  }, [column]);
-
-  const saveChanges = () => {
-    fetch("http://localhost:8000/kpi-value", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ dataset_name: dataset, kpi_name: kpi })
-    })
-      .then(res => res.json())
-      .then(data => {
-        updateDashboardKpi(index, {
-          title: newTitle,
-          value: data.value,
-          dataset,
-          column
-        });
-        setIsEditing(false);
-      });
-  };
-
-  return (
-    <div className="kpi-card">
-      {isEditing ? (
-        <>
-          <input type="text" value={newTitle} onChange={e => setNewTitle(e.target.value)} />
-          <select value={dataset} onChange={e => setDataset(e.target.value)}>
-            {datasets.map(ds => <option key={ds} value={ds}>{ds}</option>)}
-          </select>
-
-          <select value={column} onChange={e => setColumn(e.target.value)}>
-            {columns.map(col => <option key={col} value={col}>{col}</option>)}
-          </select>
-
-          <select value={kpi} onChange={e => {
-            const selectedKpi = e.target.value;
-            setKpi(selectedKpi);
-            setNewTitle(`${column} - ${selectedKpi}`);
-          }}>
-            {kpis.map(k => <option key={k} value={k}>{k}</option>)}
-          </select>
-
-          <div>
-            <button onClick={saveChanges}>Save</button>
-            <button onClick={() => setIsEditing(false)}>Cancel</button>
-          </div>
-        </>
-      ) : (
-        <>
-          <h3>{item.title}</h3>
-          <p>{item.value}</p>
-          <button onClick={() => setIsEditing(true)}>Edit</button>
-        </>
-      )}
+      </div>
     </div>
   );
 }

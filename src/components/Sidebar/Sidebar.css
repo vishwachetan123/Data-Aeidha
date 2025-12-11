@@ -1,14 +1,26 @@
 :root{
-  --primary-purple:#ab76dc; --primary-pink:#8479b7; --sidebar-gradient-start:#6052e4; --sidebar-gradient-end:#9333ea;
-  --text-light:#fff; --hover-color:rgba(255,255,255,0.12); --active-color:rgba(255,255,255,0.2);
-  --active-item-color:rgba(255,255,255,0.15); --active-border:#f5d6ff; --active-glow:rgba(255,255,255,0.8);
+  /* Colors */
+  --primary-purple: #ab76dc; 
+  --primary-pink: #8479b7; 
+  --sidebar-gradient-start: #6052e4; 
+  --sidebar-gradient-end: #9333ea;
+  --text-light: #fff; 
+  --hover-color: rgba(255,255,255,0.12); 
+  --active-color: rgba(255,255,255,0.2);
+  --active-item-color: rgba(255,255,255,0.15); 
+  --active-border: #f5d6ff; 
+  --active-glow: rgba(255,255,255,0.8);
+
+  /* Fonts */
+  --font-family: 'Inter', sans-serif;
 }
 
 /* Fixed sidebar container */
 .sidebar {
-  height: calc(100vh - 56px); /* Viewport height minus header */
+  height: calc(100vh - 56px);
   background: linear-gradient(to bottom, var(--sidebar-gradient-start), var(--sidebar-gradient-end));
   color: var(--text-light);
+  font-family: var(--font-family); /* Applied Google Font */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -35,10 +47,10 @@
 .sidebar-header h3 {
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.9);
   transition: all 0.3s ease;
 }
 
@@ -51,12 +63,13 @@
 /* Toggle button */
 .sidebar-toggle {
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.8);
   transition: all 0.2s ease;
 }
 
@@ -73,15 +86,39 @@
   transition: all 0.3s ease;
 }
 
-/* Collapsed state */
+/* --- GOOGLE ICON STYLING --- */
+/* This ensures icons sit perfectly in your existing layout */
+.material-symbols-outlined {
+  font-size: 22px; /* Adjust size */
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+/* Specific styling for the main section icons */
+.section-icon-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 10px;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* Ensure the Google Icon inside the wrapper fits */
+.section-icon-svg .material-symbols-outlined {
+  font-size: 24px;
+}
+
+/* --- COLLAPSED STATE LOGIC --- */
 .sidebar.collapsed {
-  width: 60px;
+  width: 70px; /* Slightly wider to accommodate icons comfortably */
   overflow: hidden;
 }
 
 .sidebar.collapsed .section h3 {
   justify-content: center;
-  padding: 10px 4px;
+  padding: 10px 0;
   margin: 4px 0;
 }
 
@@ -91,36 +128,29 @@
 
 .sidebar.collapsed .section h3.active {
   border-left: none;
-  border-radius: 50%;
+  border-radius: 12px;
+  background-color: var(--active-color);
   padding: 10px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   margin: 4px auto;
   display: flex;
   justify-content: center;
   align-items: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Hide text in collapsed mode */
+.sidebar.collapsed .sidebar-header h3,
+.sidebar.collapsed .section-title,
+.sidebar.collapsed .section-menu-item-text,
+.sidebar.collapsed .arrow-icon,
+.sidebar.collapsed .expanded-list {
+  display: none !important;
 }
 
 .sidebar.collapsed .sidebar-content {
   padding: 0 5px;
-}
-
-.sidebar.collapsed .sidebar-toggle {
-  margin-left: 0;
-}
-
-.sidebar.collapsed .section-title,
-.sidebar.collapsed .section-menu-item-text,
-.sidebar.collapsed .arrow-icon {
-  display: none;
-}
-
-.sidebar.collapsed .section-icon {
-  margin-right: 0;
-}
-
-.sidebar.collapsed .section {
-  padding: 8px 0;
 }
 
 /* Sidebar menu items */
@@ -130,96 +160,173 @@
   margin: 0;
 }
 
-.sidebar-menu-item {
-  padding: 8px 12px;
-  margin: 4px 0;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.sidebar-menu-item:hover {
-  background-color: var(--hover-color);
-}
-
-.sidebar-menu-item.active {
-  background-color: var(--active-item-color);
-  border-left: 3px solid var(--active-border);
-  font-weight: 500;
-}
-
-/* Show the toggle button */
-.sidebar-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-  opacity: 0.7;
-}
-
-.sidebar-toggle:hover {
-  background-color: var(--hover-color);
-  opacity: 1;
-}
-
-/* Toggle icon */
-.sidebar-toggle-icon{ color:#fff; display:flex; align-items:center; justify-content:center; width:28px; height:28px; }
-.sidebar-toggle-icon svg{ width:24px; height:24px; }
-
-/* Headings */
-.sidebar h2{ text-transform:uppercase; font-size:18px; font-weight:700; color:rgba(255,255,255,0.75);
-  padding-left:10px; margin:20px 0 10px; letter-spacing:1px;
+.sidebar h2 { 
+  text-transform: uppercase; 
+  font-size: 12px; 
+  font-weight: 700; 
+  color: rgba(255,255,255,0.6);
+  padding-left: 10px; 
+  margin: 20px 0 10px; 
+  letter-spacing: 1px;
 }
 
 /* Section container */
-.section{ margin-bottom:6px; transition:all .3s ease; position:relative; padding-bottom:4px; }
-.section:not(:last-child)::after{ content:''; position:absolute; bottom:-3px; left:10%; width:80%; height:1px;
-  background:linear-gradient(to right,transparent,rgba(255,255,255,0.08),transparent);
+.section { 
+  margin-bottom: 6px; 
+  transition: all .3s ease; 
+  position: relative; 
+  padding-bottom: 4px; 
+}
+
+.section:not(:last-child)::after { 
+  content: ''; 
+  position: absolute; 
+  bottom: -3px; 
+  left: 10%; 
+  width: 80%; 
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
 }
 
 /* Header */
-.section h3{color: aliceblue; cursor:pointer; padding:10px 8px; display:flex; align-items:center; gap:10px; font-size:15.5px; font-weight:500; border-radius:8px; transition:all .25s; margin:3px 0; position:relative; }
-.section h3:hover{ background-color:var(--hover-color); transform:translateX(3px); }
+.section h3 {
+  color: aliceblue; 
+  cursor: pointer; 
+  padding: 12px 10px; 
+  display: flex; 
+  align-items: center; 
+  font-size: 15px; 
+  font-weight: 500; 
+  border-radius: 8px; 
+  transition: all .25s; 
+  margin: 3px 0; 
+  position: relative; 
+}
 
-/* Inline svg container */
-.section-icon-svg{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; margin-right:6px; color:rgba(255,255,255,0.95); }
-
-/* When collapsed, hide titles */
-.collapsed-sidebar .section-title{ display:none; }
-.collapsed-sidebar .arrow-icon{ display:none; }
-.collapsed-sidebar .section h3{ justify-content:center; padding:12px 5px; margin:5px 0; }
+.section h3:hover { 
+  background-color: var(--hover-color); 
+  transform: translateX(3px); 
+}
 
 /* Active header */
-.section h3.active{ background-color:var(--active-color); color:var(--text-light); font-weight:700; border-left:4px solid var(--active-border); box-shadow:0 0 10px rgba(255,255,255,0.12); }
-.collapsed-sidebar .section h3.active{ border-left:none; border-radius:50%; padding:12px; width:45px; height:45px; margin:5px auto; display:flex; justify-content:center; align-items:center; }
+.section h3.active { 
+  background-color: var(--active-color); 
+  color: var(--text-light); 
+  font-weight: 600; 
+  border-left: 4px solid var(--active-border); 
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1); 
+}
 
-/* Active indicator dot */
-.section h3.active::after{ content:''; position:absolute; right:30px; top:50%; transform:translateY(-50%); width:8px; height:8px; background-color:var(--active-border); border-radius:50%; box-shadow:0 0 5px var(--active-glow); }
+/* Active indicator dot for full sidebar */
+.section h3.active::after { 
+  content: ''; 
+  position: absolute; 
+  right: 15px; 
+  top: 50%; 
+  transform: translateY(-50%); 
+  width: 6px; 
+  height: 6px; 
+  background-color: var(--active-border); 
+  border-radius: 50%; 
+  box-shadow: 0 0 8px var(--active-glow); 
+}
 
-/* Arrow icon (rotates when expanded) */
-.arrow-icon{ margin-left:auto; font-size:12px; transition:transform .25s ease; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.9); }
-.section.expanded .arrow-icon{ transform:rotate(180deg); }
+.sidebar.collapsed .section h3.active::after {
+  display: none; /* Hide dot in collapsed mode */
+}
+
+/* Arrow icon (Using Google Icon now) */
+.arrow-icon { 
+  margin-left: auto; 
+  transition: transform .3s ease; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  color: rgba(255,255,255,0.7); 
+}
+
+.arrow-icon .material-symbols-outlined {
+  font-size: 18px; /* Smaller size for the arrow */
+}
+
+.section.expanded .arrow-icon { 
+  transform: rotate(180deg); 
+}
 
 /* Expanded list */
-.expanded-list{ list-style:none; padding-left:15px; margin:0; overflow:hidden; max-height:0; transition:max-height .3s ease, opacity .3s ease; opacity:0; }
-.section.expanded .expanded-list{ max-height:400px; opacity:1; }
+.expanded-list { 
+  list-style: none; 
+  padding-left: 0; 
+  margin: 0; 
+  overflow: hidden; 
+  max-height: 0; 
+  transition: max-height .4s ease, opacity .3s ease; 
+  opacity: 0; 
+  background-color: rgba(0,0,0,0.1); /* Slight background for nested items */
+  border-radius: 8px;
+  margin-top: 2px;
+}
 
-/* Items */
-.sidebar ul li{ padding:8px 10px; margin:2px 0; font-size:13px; color:rgba(255,255,255,0.9); display:flex; align-items:center; cursor:pointer; transition:all .18s; border-radius:8px; position:relative; }
-.sidebar ul li:hover{ background-color:rgba(255,255,255,0.08); color:#fff; transform:translateX(3px); }
+.section.expanded .expanded-list { 
+  max-height: 500px; 
+  opacity: 1; 
+  padding: 5px 0;
+}
+
+/* List Items */
+.sidebar ul li { 
+  padding: 10px 10px 10px 48px; /* Indent for hierarchy */
+  margin: 2px 0; 
+  font-size: 13.5px; 
+  color: rgba(255,255,255,0.8); 
+  display: flex; 
+  align-items: center; 
+  cursor: pointer; 
+  transition: all .2s; 
+  position: relative; 
+}
+
+.sidebar ul li:hover { 
+  color: #fff; 
+  padding-left: 52px; /* Slight movement on hover */
+}
 
 /* Active list item */
-.sidebar ul li.active-item{ background-color:var(--active-item-color); color:#fff; font-weight:600; transform:translateX(5px); box-shadow:0 0 8px rgba(0,0,0,0.08); border-left:3px solid var(--active-border); padding-left:15px; }
-.sidebar ul li.active-item::before{ content:''; position:absolute; left:0; top:0; height:100%; width:3px; background:linear-gradient(to bottom,var(--primary-pink),var(--primary-purple)); border-radius:3px 0 0 3px; }
+.sidebar ul li.active-item { 
+  color: #fff; 
+  font-weight: 600; 
+  background: linear-gradient(90deg, var(--active-item-color), transparent);
+}
+
+.sidebar ul li.active-item::before { 
+  content: ''; 
+  position: absolute; 
+  left: 0; 
+  top: 0; 
+  height: 100%; 
+  width: 4px; 
+  background-color: var(--active-border); 
+}
 
 /* Scrollbar */
-.sidebar::-webkit-scrollbar{ width:6px; }
-.sidebar::-webkit-scrollbar-thumb{ background-color:rgba(255,255,255,0.3); border-radius:4px; }
-.sidebar::-webkit-scrollbar-track{ background:transparent; }
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.3); border-radius: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
 
-/* Tooltip for collapsed */
-.collapsed-sidebar .section h3:hover::after{ content:attr(title); position:absolute; left:65px; background-color:rgba(246, 242, 242, 0.75); color:#fff; padding:5px 10px; border-radius:4px; font-size:12px; white-space:nowrap; z-index:1000; }
+/* Tooltip for collapsed (Hover over icon) */
+.sidebar.collapsed .section:hover::after {
+  content: attr(data-title); /* Make sure to add data-title="Name" to your HTML */
+  position: absolute;
+  left: 75px;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #333;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  pointer-events: none;
+}

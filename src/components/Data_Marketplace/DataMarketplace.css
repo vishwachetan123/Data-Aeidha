@@ -12,7 +12,8 @@
 .marketplace-container {
   background-color: var(--market-bg);
   padding: 2rem 2.5rem;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
   color: var(--market-text);
 }
 
@@ -240,7 +241,8 @@
 .filter-modal {
   background-color: var(--market-bg);
   border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2),
+    0 8px 10px -6px rgba(0, 0, 0, 0.2);
   width: 90%;
   max-width: 600px;
   display: flex;
@@ -340,7 +342,8 @@
 .detail-modal {
   background-color: var(--market-bg);
   border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2),
+    0 8px 10px -6px rgba(0, 0, 0, 0.2);
   width: 90%;
   max-width: 500px;
   display: flex;

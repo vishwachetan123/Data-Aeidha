@@ -1,12 +1,56 @@
-html { font-size: 16px; }
+html { 
+  font-size: 16px;
+  font-family: var(--ff-sans);
+}
+
 body {
   font-family: var(--ff-sans);
   color: var(--text-primary);
   background: var(--bg-app);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern", "liga", "clig", "calt";
 }
-a { color: inherit; text-decoration: none; }
-button { font: inherit; cursor: pointer; }
-input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+*,
+*::before,
+*::after {
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+a { 
+  color: inherit; 
+  text-decoration: none; 
+}
+
+button, 
+input, 
+select, 
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button { 
+  cursor: pointer; 
+  font-family: var(--ff-sans);
+}
+
+:focus-visible { 
+  outline: 2px solid var(--accent); 
+  outline-offset: 2px; 
+}
+
+/* Ensure all text elements use the correct font */
+h1, h2, h3, h4, h5, h6,
+p, span, div, section, article, header, footer, nav,
+label, legend, figcaption, cite, time, mark, small, strong, em, code, pre {
+  font-family: var(--ff-sans);
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+  font-style: inherit;
+  font-size: 100%;
+  line-height: 1.5;
+}

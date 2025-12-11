@@ -1,14 +1,143 @@
-/* PowerBIDataQualityDashboard.css */
-powerbi-dashboard {
-  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #f8f9fa;
-  min-height: 100vh;
-  color: #323130;
-  padding: 16px;
-  width: 100%;
-  max-width: 100%;
+/* Modern Dashboard CSS - Funnel.io Inspired Design */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Funnel.io Inspired Color Palette */
+  --primary-color: #3b82f6;  /* Bright blue */
+  --primary-hover: #2563eb;  /* Slightly darker blue */
+  --primary-light: #e0f2fe;  /* Light blue for backgrounds */
+  --secondary-color: #4b5563; /* Dark gray */
+  --success-color: #10b981;  /* Green */
+  --warning-color: #f59e0b;  /* Amber */
+  --error-color: #ef4444;    /* Red */
+  --background-light: #f8fafc; /* Very light gray */
+  --background-white: #ffffff;
+  --border-color: #e2e8f0;   /* Light gray border */
+  --text-primary: #1e293b;   /* Dark blue-gray */
+  --text-secondary: #475569; /* Medium gray */
+  --text-muted: #64748b;     /* Light gray */
+  --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  /* Font Sizes - Based on Funnel.io's scale */
+  --font-size-xs: 0.75rem;    /* 12px - Captions, small text */
+  --font-size-sm: 0.875rem;   /* 14px - Body small, form labels */
+  --font-size-base: 1rem;     /* 16px - Body text */
+  --font-size-md: 1.125rem;   /* 18px - Subheaders */
+  --font-size-lg: 1.25rem;    /* 20px - Section headers */
+  --font-size-xl: 1.5rem;     /* 24px - Page headers */
+  --font-size-2xl: 1.875rem;  /* 30px - Large headers */
+  --font-size-3xl: 2.25rem;   /* 36px - Hero text */
+  
+  /* Line Heights */
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+  
+  /* Spacing - 4px base unit */
+  --spacing-1: 0.25rem;  /* 4px */
+  --spacing-2: 0.5rem;   /* 8px */
+  --spacing-3: 0.75rem;  /* 12px */
+  --spacing-4: 1rem;     /* 16px */
+  --spacing-5: 1.25rem;  /* 20px */
+  --spacing-6: 1.5rem;   /* 24px */
+  --spacing-8: 2rem;     /* 32px */
+  --spacing-10: 2.5rem;  /* 40px */
+  --spacing-12: 3rem;    /* 48px */
+  --spacing-16: 4rem;    /* 64px */
+  --spacing-20: 5rem;    /* 80px */
+  
+  /* Border Radius */
+  --radius-sm: 0.25rem;  /* 4px */
+  --radius-md: 0.5rem;   /* 8px */
+  --radius-lg: 0.75rem;  /* 12px */
+  --radius-xl: 1rem;     /* 16px */
+  --radius-full: 9999px; /* For pills and circles */
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Base Styles */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--text-primary);
+  background-color: var(--background-light);
+}
+
+powerbi-dashboard {
+  display: block;
+  min-height: 100vh;
+  padding: var(--spacing-6);
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  position: relative;
+  background-color: var(--background-light);
+}
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-6);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0 0 var(--spacing-2) 0;
+  line-height: 1.25;
+}
+
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+
+p {
+  margin: 0 0 var(--spacing-3) 0;
+  color: var(--text-secondary);
+}
+
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
 }
 
 /* Header */
@@ -21,10 +150,11 @@ powerbi-dashboard {
 }
 
 .header-main h1 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
-  font-weight: 600;
-  color: #323130;
+  margin: 0 0 var(--spacing-2) 0;
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
 }
 
 .header-controls {
@@ -34,27 +164,50 @@ powerbi-dashboard {
 }
 
 .control-select {
-  padding: 6px 12px;
-  border: 1px solid #d1d1d1;
-  border-radius: 4px;
-  background: white;
-  font-size: 13px;
-  color: #323130;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--background-white);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  height: 2.25rem;
+}
+
+.control-select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .refresh-btn {
-  background: #0078d4;
+  background: var(--primary-color);
   color: white;
   border: none;
-  padding: 6px 16px;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
   font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
 }
 
 .refresh-btn:hover {
-  background: #106ebe;
+  background: var(--primary-hover);
+}
+
+.refresh-btn:active {
+  transform: translateY(1px);
+}
+
+.refresh-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
 }
 
 .header-stats {
@@ -63,77 +216,105 @@ powerbi-dashboard {
 }
 
 .stat-card {
-  background: #f8f9fa;
-  padding: 16px 20px;
-  border-radius: 6px;
+  background: var(--background-white);
+  padding: var(--spacing-4) var(--spacing-5);
+  border-radius: var(--radius-lg);
   text-align: center;
-  min-width: 80px;
+  min-width: 100px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--border-color);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
 }
 
 .stat-card.primary {
-  background: #0078d4;
+  background: var(--primary-color);
   color: white;
+  border-color: var(--primary-hover);
 }
 
 .stat-value {
-  font-size: 24px;
-  font-weight: 600;
-  margin-bottom: 4px;
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  margin-bottom: var(--spacing-1);
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
-  font-size: 12px;
-  color: #605e5c;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.05em;
+  font-weight: 600;
 }
 
 .stat-card.primary .stat-label {
-  color: rgba(255,255,255,0.9);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .stat-card {
+    padding: var(--spacing-3) var(--spacing-2);
+    min-width: 80px;
+  }
+  
+  .stat-value {
+    font-size: var(--font-size-xl);
+  }
+  
+  .stat-label {
+    font-size: 0.625rem;
+  }
 }
 
 /* Dashboard Grid */
 .dashboard-grid {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--spacing-4);
 }
 
 /* Metric Strip */
 .metric-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-2);
 }
 
 .metric-item {
-  background: white;
-  padding: 16px;
-  border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  border-left: 4px solid #0078d4;
+  background: var(--background-white);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border-left: 4px solid var(--primary-color);
 }
 
 .metric-name {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   text-transform: uppercase;
-  color: #605e5c;
-  letter-spacing: 0.5px;
-  margin-bottom: 8px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-2);
   font-weight: 600;
 }
 
 .metric-value {
-  font-size: 20px;
+  font-size: var(--font-size-lg);
   font-weight: 600;
-  color: #323130;
-  margin-bottom: 8px;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-2);
 }
 
 .metric-bar {
   height: 4px;
-  background: #f3f2f1;
+  background: var(--background-light);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -144,60 +325,103 @@ powerbi-dashboard {
   transition: width 0.3s ease;
 }
 
-.metric-fill.excellent { background: #107c10; }
-.metric-fill.good { background: #d83b01; }
-.metric-fill.poor { background: #e81123; }
+.metric-fill.excellent { background: var(--success-color); }
+.metric-fill.good { background: var(--warning-color); }
+.metric-fill.poor { background: var(--error-color); }
 
 /* Visualization Rows */
 .viz-row {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 16px;
+  gap: var(--spacing-4);
 }
 
 .viz-card {
-    background: white;
-    border-radius: 8px;
-    padding: 16px;  /* Reduced from 20px */
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    margin-bottom: 12px;  /* Reduced from 20px */
-    height: 100%;
-    box-sizing: border-box;
+  background: var(--background-white);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-5);
+  box-shadow: var(--shadow);
+  margin-bottom: var(--spacing-4);
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.viz-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: var(--spacing-5);
 }
 
 .card-header h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--font-size-base);
   font-weight: 600;
-  color: #323130;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.card-header h3 svg {
+  color: var(--text-muted);
+  width: 1.25em;
+  height: 1.25em;
 }
 
 .card-actions {
-  color: #605e5c;
+  color: var(--text-muted);
   cursor: pointer;
-  font-size: 18px;
+  font-size: var(--font-size-sm);
   line-height: 1;
 }
 
 /* Completeness Grid */
 .completeness-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .column-metric {
-  padding: 12px;
-  background: #fafafa;
-  border-radius: 6px;
-  border: 1px solid #f0f0f0;
+  padding: var(--spacing-4);
+  background: var(--background-white);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.column-metric:hover {
+  border-color: var(--primary-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.column-metric::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--primary-color);
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.column-metric:hover::before {
+  opacity: 1;
 }
 
 .column-header {

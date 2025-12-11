@@ -1,0 +1,231 @@
+import re
+from typing import Dict, List
+%pip install pyvis
+from pyvis.network import Network
+import webbrowser
+import os
+import json
+
+
+def extract_table_info(sql_query: str) -> Dict:
+    sql_query = sql_query.strip()
+    sql_query = re.sub(r'\s+', ' ', sql_query)  # normalize whitespace
+    sql_query = re.sub(r'--.*?$', '', sql_query, flags=re.MULTILINE)
+    sql_query = re.sub(r'/\*.*?\*/', '', sql_query, flags=re.DOTALL)
+
+    result = {
+        'base_tables': {},
+        'cte_tables': {},
+        'target_tables': {},
+        'foreign_keys': [],
+        'relationships': []
+    }
+
+    # Step 1: Extract target table
+    target_pattern = r'''
+    (?:CREATE\s+(?:OR\s+REPLACE\s+)?(?:TEMP|TEMPORARY)?\s*(?:TABLE|VIEW|MATERIALIZED\s+VIEW)\s+|
+    INSERT\s+INTO\s+)
+    (?:(?:[a-zA-Z_][\w$]*\.){0,2})        # optional db.schema.
+    ([a-zA-Z_][\w$]*)                     # capture table name
+    (?:\s+AS|\s*\(|\s+)                   # allow AS, (, or just space
+    '''
+    target_match = re.search(target_pattern, sql_query, re.IGNORECASE | re.VERBOSE)
+    target_table = target_match.group(1) if target_match else None
+    if not target_table:
+        print("Could not identify target table:")
+        print(sql_query)
+        raise ValueError("Target table not identified")
+    result['target_tables'][target_table] = []
+
+    # Step 2: Extract CTEs
+    cte_pattern = r'(?:WITH(?:\s+RECURSIVE)?|,)\s+([a-zA-Z_]\w*)\s+AS\s*\(((?:[^()]+|\((?:[^()]+|\([^()]*\))*\))*?)\)'
+    cte_matches = list(re.finditer(cte_pattern, sql_query, re.IGNORECASE))
+    cte_map = {m.group(1): m.group(2) for m in cte_matches}
+    result['cte_tables'] = {cte: [] for cte in cte_map}
+
+    # Step 3: FROM / JOIN tables
+    table_pattern = r'(?:FROM|JOIN)\s+(?:(?:[a-zA-Z_][\w$]*\.){0,2})([a-zA-Z_][\w$]*)(?:\s+(?:AS\s+)?([a-zA-Z_][\w$]*))?'
+    alias_map = {}
+    existing_ctes = set(cte.lower() for cte in cte_map)
+    for match in re.finditer(table_pattern, sql_query, re.IGNORECASE):
+        table_name, alias = match.groups()
+        if alias:
+            alias_map[alias.lower()] = table_name
+        else:
+            alias_map[table_name.lower()] = table_name
+        if table_name.lower() not in existing_ctes and table_name != target_table:
+            result['base_tables'][table_name] = []
+
+    # Step 4: JOIN conditions / foreign keys
+    join_pattern = r'([a-zA-Z_]\w*)\.("[^"]*"|[a-zA-Z_]\w*)\s*=\s*([a-zA-Z_]\w*)\.("[^"]*"|[a-zA-Z_]\w*)'
+    for match in re.finditer(join_pattern, sql_query, re.IGNORECASE):
+        left_alias, left_col, right_alias, right_col = match.groups()
+        left_col = left_col.strip('"')
+        right_col = right_col.strip('"')
+        left_table = alias_map.get(left_alias.lower(), left_alias)
+        right_table = alias_map.get(right_alias.lower(), right_alias)
+        result['foreign_keys'].append((left_table, left_col, right_table, right_col))
+
+    # Step 5: Determine lineage relationships
+    def find_dependencies(block: str, target: str):
+        for match in re.finditer(table_pattern, block, re.IGNORECASE):
+            table, _ = match.groups()
+            if table.lower() != target.lower():
+                if target in result['cte_tables']:
+                    result['relationships'].append((table, target))
+                    for final in result['target_tables']:
+                        result['relationships'].append((target, final))
+                elif target in result['target_tables']:
+                    result['relationships'].append((table, target))
+
+    for cte, block in cte_map.items():
+        find_dependencies(block, cte)
+
+    if cte_matches:
+        outer_sql = sql_query[cte_matches[-1].end():]
+    else:
+        outer_sql = sql_query[target_match.end():]
+
+    for tgt in result['target_tables']:
+        find_dependencies(outer_sql, tgt)
+
+    # Step 6: Column extraction
+    column_map = {t: set() for t in list(result['base_tables']) + list(result['cte_tables']) + list(result['target_tables'])}
+    select_pattern = r'SELECT\s+((?:[^,]+(?:,\s*|$))*?)\s+FROM'
+    for match in re.finditer(select_pattern, sql_query, re.IGNORECASE | re.DOTALL):
+        columns = match.group(1)
+        for col in columns.split(','):
+            col = col.strip()
+            col_match = re.match(r'(?:([a-zA-Z_][\w$]*)\.)?("[^"]*"|[a-zA-Z_]\w*)(?:\s+AS\s+([a-zA-Z_][\w$]*))?', col)
+            if col_match:
+                table_alias, col_name, alias = col_match.groups()
+                col_name = col_name.strip('"')
+                col_name = alias or col_name
+                if table_alias:
+                    table = alias_map.get(table_alias.lower(), table_alias)
+                    if table in column_map:
+                        column_map[table].add(col_name)
+                else:
+                    for tgt in result['target_tables']:
+                        column_map[tgt].add(col_name)
+
+    # Extra column references from WHERE/ON
+    condition_col_pattern = r'(?:WHERE|ON|AND)\s+.*?(?:([a-zA-Z_][\w$]*)\.)?("[^"]*"|[a-zA-Z_]\w*)'
+    for match in re.finditer(condition_col_pattern, sql_query, re.IGNORECASE | re.DOTALL):
+        table_alias, col_name = match.groups()
+        col_name = col_name.strip('"')
+        if table_alias:
+            table = alias_map.get(table_alias.lower(), table_alias)
+            if table in column_map:
+                column_map[table].add(col_name)
+
+    # Final column mapping
+    for tbl in result['base_tables']:
+        result['base_tables'][tbl] = sorted(column_map.get(tbl, []))
+    for tbl in result['cte_tables']:
+        result['cte_tables'][tbl] = sorted(column_map.get(tbl, []))
+    for tbl in result['target_tables']:
+        result['target_tables'][tbl] = sorted(column_map.get(tbl, []))
+
+    return result
+
+
+
+def create_lineage_with_correct_logic(parsed_info, output_file='lineage_corrected.html'):
+    net = Network(notebook=False, directed=True, height='800px', width='1200px', cdn_resources='in_line')
+
+    net.set_options("""
+    {
+      "layout": { "hierarchical": { "enabled": false } },
+      "edges": {
+        "arrows": { "to": { "enabled": true } },
+        "smooth": {
+          "type": "cubicBezier",
+          "forceDirection": "horizontal",
+          "roundness": 0.4
+        }
+      },
+      "physics": { "enabled": false }
+    }
+    """)
+
+    node_colors = {
+        'base': '#FFDDC1',
+        'cte': '#C1E1FF',
+        'target': '#D1FFD1'
+    }
+
+    positions = {}
+    x_coords = {'base': 100, 'cte': 500, 'target': 900}
+    y_gap = 150
+
+    def add_table_nodes(table_dict, category):
+        tables = list(table_dict.keys())
+        for i, table in enumerate(tables):
+            x = x_coords[category]
+            y = 100 + i * y_gap
+            positions[table] = (x, y)
+            net.add_node(table, label=table, x=x, y=y, physics=False, color=node_colors[category], shape='box')
+
+    add_table_nodes(parsed_info.get('base_tables', {}), 'base')
+    add_table_nodes(parsed_info.get('cte_tables', {}), 'cte')
+    add_table_nodes(parsed_info.get('target_tables', {}), 'target')
+
+    # Section titles
+    net.add_node("Base Tables", label="Base Tables", x=x_coords['base'], y=20, physics=False, shape='text', font={'size': 20})
+    net.add_node("Intermediate Tables", label="Intermediate Tables (CTEs)", x=x_coords['cte'], y=20, physics=False, shape='text', font={'size': 20})
+    net.add_node("Target Tables", label="Target Tables", x=x_coords['target'], y=20, physics=False, shape='text', font={'size': 20})
+    positions["Base Tables"] = (x_coords['base'], 20)
+    positions["Intermediate Tables"] = (x_coords['cte'], 20)
+    positions["Target Tables"] = (x_coords['target'], 20)
+
+    # Foreign keys - solid black
+    for src_table, src_col, dst_table, dst_col in parsed_info.get("foreign_keys", []):
+        if src_table in positions and dst_table in positions:
+            label = f"{src_table}.{src_col} → {dst_table}.{dst_col}"
+            net.add_edge(src_table, dst_table, title=label, color="black")
+
+    # Lineage edges - dashed grey
+    for src_table, dst_table in parsed_info.get("relationships", []):
+        if src_table in positions and dst_table in positions:
+            label = f"{src_table} → {dst_table}"
+            net.add_edge(src_table, dst_table, title=label, color="gray", dashes=True)
+
+    html = net.generate_html()
+    custom_html = html.replace(
+        '<body>',
+        f"""
+        <body>
+        <div style="position: absolute; left: 10px; top: 10px; z-index: 1000;">
+            <button onclick="network.moveTo({{scale: network.getScale() * 1.2}})">Zoom In</button>
+            <button onclick="network.moveTo({{scale: network.getScale() * 0.8}})">Zoom Out</button>
+            <button onclick="network.fit()">Zoom Fit</button>
+            <button onclick="alignNodes()">Align</button>
+        </div>
+        <script>
+            function alignNodes() {{
+                const positions = {json.dumps(positions)};
+                const nodes = network.body.nodes;
+                for (const [nodeId, pos] of Object.entries(positions)) {{
+                    if (nodes[nodeId]) {{
+                        network.moveNode(nodeId, pos[0], pos[1]);
+                    }}
+                }}
+                network.redraw();
+            }}
+        </script>
+        """
+    )
+
+    with open(output_file, 'w', encoding='utf-8') as f:
+        f.write(custom_html)
+
+    webbrowser.open_new_tab(f'file://{os.path.realpath(output_file)}')
+    print(f"Lineage graph saved and opened as '{output_file}'.")
+	
+	
+	
+for idx, query in enumerate(sql_queries):
+    parsed_info = extract_table_info(query)
+    # print(parsed_info)
+    create_lineage_with_correct_logic(parsed_info, output_file=f'lineage_query_{idx + 1}.html')

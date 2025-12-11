@@ -31,6 +31,7 @@ const Sidebar = ({
   const [expandedSections, setExpandedSections] = React.useState({
     dataMarket: false,
     dataQuality: false,
+    dataInsights: false,
     dataCleaning: false,
     dataHarmonization: false,
     dataGovernance: false,
@@ -43,7 +44,7 @@ const Sidebar = ({
   const pageToSection = {
     DataProfile: "dataQuality",
     InputDQChecks: "dataQuality",
-    dataInsights: "dataQuality",
+    dataInsights: "dataInsights",
     potentialIssues: "dataQuality",
     issueReport: "dataQuality",
     DataClean: "dataCleaning",
@@ -159,9 +160,15 @@ const Sidebar = ({
       items: [
         { id: "DataProfile", label: "Data Profile", onClick: onSelectDataProfile },
         { id: "InputDQChecks", label: "Input DQ Checks", onClick: onSelectInputDQChecks },
-        { id: "dataInsights", label: "Data Insights", onClick: onSelectDataInsights },
         { id: "potentialIssues", label: "Potential Issues", onClick: onSelectPotentialIssues },
         { id: "issueReport", label: "Issue Report", onClick: onSelectIssueReport }
+      ]
+    },
+    {
+      key: "dataInsights",
+      title: "Data Insights",
+      items: [
+        { id: "dataInsights", label: "View Insights", onClick: onSelectDataInsights }
       ]
     },
     {

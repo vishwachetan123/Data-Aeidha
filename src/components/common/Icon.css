@@ -1,0 +1,54 @@
+.material-icons-round {
+  font-family: 'Material Icons Round';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+/* Ensure proper alignment in flex containers */
+.material-icons-round.flex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sizes */
+.material-icons-round.small { font-size: 1.25rem; }
+.material-icons-round.medium { font-size: 1.5rem; }
+.material-icons-round.large { font-size: 2rem; }
+.material-icons-round.xlarge { font-size: 2.5rem; }
+
+/* Colors */
+.material-icons-round.primary { color: var(--primary-color, #1976d2); }
+.material-icons-round.secondary { color: var(--secondary-color, #9c27b0); }
+.material-icons-round.success { color: var(--success-color, #2e7d32); }
+.material-icons-round.warning { color: var(--warning-color, #ed6c02); }
+.material-icons-round.error { color: var(--error-color, #d32f2f); }
+.material-icons-round.info { color: var(--info-color, #0288d1); }
+
+/* Interactive states */
+.material-icons-round.clickable {
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.material-icons-round.clickable:hover {
+  opacity: 0.8;
+  transform: scale(1.1);
+}
+
+.material-icons-round.clickable:active {
+  transform: scale(0.95);
+}

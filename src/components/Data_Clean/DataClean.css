@@ -654,3 +654,85 @@ body {
   overflow: hidden;
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.03);
 }
+
+/* DataClean.css */
+.dc-root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+.hj-node {
+  transition: transform 0.2s ease;
+}
+
+.hj-node:hover {
+  z-index: 1000;
+}
+
+.hj-node.selected .hj-pill {
+  background: #f0f9ff;
+  border: 1px solid #7dd3fc;
+}
+
+.hj-pill {
+  transition: all 0.2s ease;
+}
+
+.param-field {
+  margin-bottom: 16px;
+}
+
+.param-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.param-field input,
+.param-field select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.param-field input.error,
+.param-field select.error {
+  border-color: #ef4444;
+}
+
+.error-message {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}
+
+.operations-dropdown {
+  z-index: 10000;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}

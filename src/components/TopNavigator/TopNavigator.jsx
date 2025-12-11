@@ -12,18 +12,26 @@ export default function TopNavigator({
   onLogout,
   onProfileClick,
   user = { name: "User" },
+  canGoBack = true,
+  canGoForward = true
 }) {
-  // Alt + arrow navigation
+  // Handle keyboard navigation
   useEffect(() => {
-    const handler = (e) => {
+    const handleKeyDown = (e) => {
       if (!e.altKey) return;
-      if (e.key === "ArrowLeft") onPrev && onPrev();
-      if (e.key === "ArrowRight") onNext && onNext();
+      e.preventDefault();
+      if (e.key === "ArrowLeft" && canGoBack) {
+        onPrev?.();
+      } else if (e.key === "ArrowRight" && canGoForward) {
+        onNext?.();
+      }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onPrev, onNext]);
 
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onPrev, onNext, canGoBack, canGoForward]);
+
+  // Generate user initials
   const initials =
     (user?.name || "")
       .split(/\s|,/)
@@ -32,6 +40,7 @@ export default function TopNavigator({
       .map((n) => n[0]?.toUpperCase())
       .join("") || "AD";
 
+  // Create tab buttons
   const tabButtons = items.map((item) => {
     const isActive = item.key === activeKey;
     const className = isActive
@@ -54,25 +63,44 @@ export default function TopNavigator({
         role: "tab",
         "aria-selected": isActive,
         "aria-current": isActive ? "page" : undefined,
-        onClick: () => onChange && onChange(item.key),
+        onClick: () => onChange?.(item.key),
       },
       item.label,
       underline
     );
   });
 
+  // Create navigation arrows with proper states
   const leftArrows = createElement(
     "div",
     { className: styles.navArrows },
     createElement(
       "button",
-      { className: styles.iconBtn, onClick: onPrev, "aria-label": "Back" },
-      createElement(ArrowLeft, { size: 18 })
+      {
+        className: `${styles.iconBtn} ${!onPrev || !canGoBack ? styles.disabled : ''}`,
+        onClick: onPrev,
+        "aria-label": "Back",
+        disabled: !onPrev || !canGoBack,
+        title: "Go back (Alt+Left)"
+      },
+      createElement(ArrowLeft, { 
+        size: 18,
+        color: (!onPrev || !canGoBack) ? 'var(--text-disabled, #9e9e9e)' : 'currentColor'
+      })
     ),
     createElement(
       "button",
-      { className: styles.iconBtn, onClick: onNext, "aria-label": "Forward" },
-      createElement(ArrowRight, { size: 18 })
+      {
+        className: `${styles.iconBtn} ${!onNext || !canGoForward ? styles.disabled : ''}`,
+        onClick: onNext,
+        "aria-label": "Forward",
+        disabled: !onNext || !canGoForward,
+        title: "Go forward (Alt+Right)"
+      },
+      createElement(ArrowRight, { 
+        size: 18,
+        color: (!onNext || !canGoForward) ? 'var(--text-disabled, #9e9e9e)' : 'currentColor'
+      })
     )
   );
 
@@ -94,13 +122,25 @@ export default function TopNavigator({
     createElement("div", { className: styles.avatar }, initials),
     createElement(
       "button",
-      { className: styles.username, onClick: onProfileClick },
+      { 
+        className: styles.username, 
+        onClick: onProfileClick,
+        "aria-label": "User profile"
+      },
       user?.name || "User"
     ),
-    createElement(ChevronDown, { size: 16 }),
-    createElement(
+    createElement(ChevronDown, { 
+      size: 16,
+      className: styles.chevronIcon
+    }),
+    onLogout && createElement(
       "button",
-      { onClick: onLogout, className: styles.logout, "aria-label": "Logout" },
+      { 
+        onClick: onLogout, 
+        className: styles.logout, 
+        "aria-label": "Logout",
+        title: "Logout"
+      },
       createElement(LogOut, { size: 16 })
     )
   );
