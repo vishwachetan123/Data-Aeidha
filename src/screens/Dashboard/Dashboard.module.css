@@ -1,3 +1,6 @@
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--sp-16); }
 .kpi { padding: var(--sp-16); }
+.dashboardHeader { margin-bottom: var(--sp-24); padding-bottom: var(--sp-16); border-bottom: 1px solid var(--color-border); }
+.dashboardTitle { margin: 0 0 var(--sp-8) 0; font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+.dashboardSubtitle { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
 @media (max-width: var(--bp-md)) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }

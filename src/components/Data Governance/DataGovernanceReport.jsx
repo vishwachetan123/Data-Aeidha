@@ -120,7 +120,7 @@ const DataGovernanceReport = ({ onClose }) => {
           <div className="bottom-charts-container">
             <div className="chart-wrapper bottom-chart-wrapper">
               <h2>Number of Issues by Ticket Level</h2>
-              <ResponsiveContainer width="100%" height={200}>
+              {/* <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={issuesData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 10 }} />
@@ -132,13 +132,30 @@ const DataGovernanceReport = ({ onClose }) => {
                     ))}
                   </Bar>
                 </BarChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer> */}
+              <ResponsiveContainer width="100%" height={300}>  // Fixed height instead of 100%
+    {renderHeader}
+    <BarChart {...CommonProps}>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1DFDD" />
+        {renderAxisLabels}
+        <Tooltip content={<CustomTooltip />} cursor={{fill: '#F3F2F1'}} />
+        {showLegend && <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />}
+        {numericYColumns.map((col, i) => (
+            <Bar key={col} dataKey={col} name={col} fill={numericYColumns.length > 1 ? COLORS[i % COLORS.length] : undefined} radius={[2, 2, 0, 0]}>
+                {numericYColumns.length === 1 && processedData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+                {numericYColumns.length === 1 && <LabelList dataKey={col} position="top" fontSize={10} fill="#605E5C" />}
+            </Bar>
+        ))}
+    </BarChart>
+</ResponsiveContainer>
               <div className="kpi-note">600 Total Issues overall</div>
             </div>
 
             <div className="chart-wrapper bottom-chart-wrapper">
               <h2>Avg. Ticket Status Distribution</h2>
-              <ResponsiveContainer width="100%" height={200}>
+              {/* <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
                   <Pie
                     data={statusData}
@@ -155,7 +172,24 @@ const DataGovernanceReport = ({ onClose }) => {
                   </Pie>
                   <Tooltip formatter={(value) => [`${value}%`, 'Value']} />
                 </PieChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer> */}
+              <ResponsiveContainer width="100%" height={300}>  // Fixed height instead of 100%
+    {renderHeader}
+    <BarChart {...CommonProps}>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1DFDD" />
+        {renderAxisLabels}
+        <Tooltip content={<CustomTooltip />} cursor={{fill: '#F3F2F1'}} />
+        {showLegend && <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />}
+        {numericYColumns.map((col, i) => (
+            <Bar key={col} dataKey={col} name={col} fill={numericYColumns.length > 1 ? COLORS[i % COLORS.length] : undefined} radius={[2, 2, 0, 0]}>
+                {numericYColumns.length === 1 && processedData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+                {numericYColumns.length === 1 && <LabelList dataKey={col} position="top" fontSize={10} fill="#605E5C" />}
+            </Bar>
+        ))}
+    </BarChart>
+</ResponsiveContainer>
               <div className="pie-center-label">
                 <div className="main-value">84.0%</div>
                 <div className="sub-value">16.0%</div>
@@ -164,7 +198,7 @@ const DataGovernanceReport = ({ onClose }) => {
 
             <div className="chart-wrapper bottom-chart-wrapper">
               <h2>Avg. Resolving Time across levels</h2>
-              <ResponsiveContainer width="100%" height={200}>
+              {/* <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
                   <Pie
                     data={resolvingTimeData}
@@ -181,7 +215,24 @@ const DataGovernanceReport = ({ onClose }) => {
                   </Pie>
                   <Tooltip formatter={(value) => [`${value}%`, 'Value']} />
                 </PieChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer> */}
+              <ResponsiveContainer width="100%" height={300}>  // Fixed height instead of 100%
+    {renderHeader}
+    <BarChart {...CommonProps}>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1DFDD" />
+        {renderAxisLabels}
+        <Tooltip content={<CustomTooltip />} cursor={{fill: '#F3F2F1'}} />
+        {showLegend && <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />}
+        {numericYColumns.map((col, i) => (
+            <Bar key={col} dataKey={col} name={col} fill={numericYColumns.length > 1 ? COLORS[i % COLORS.length] : undefined} radius={[2, 2, 0, 0]}>
+                {numericYColumns.length === 1 && processedData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+                {numericYColumns.length === 1 && <LabelList dataKey={col} position="top" fontSize={10} fill="#605E5C" />}
+            </Bar>
+        ))}
+    </BarChart>
+</ResponsiveContainer>
             </div>
           </div>
         </>

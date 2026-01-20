@@ -355,3 +355,51 @@ textarea.form-control {
 .issue-report {
   transition: left 0.3s ease-in-out, opacity 0.4s ease-out;
 }
+
+/* --- STATUS MESSAGE STYLING --- */
+
+.status-message {
+    /* Base styling for all status alerts */
+    padding: 15px 20px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    /* Position the message clearly, aligned with the form content */
+    margin-left: 40px; 
+    width: 50%;
+    box-sizing: border-box; /* Ensures padding is included in the width */
+}
+
+/* Success Message: Uses primary-purple or a distinct success color */
+.alert-success {
+    background-color: var(--accent-teal); /* Use a fresh, positive color */
+    color: var(--content-bg); /* White text for contrast */
+    border-left: 5px solid #00a896; /* Darker accent line */
+}
+
+/* Error Message: Uses primary-pink/red for immediate attention */
+.alert-error {
+    background-color: #fce4ec; /* Very light pink background */
+    color: var(--primary-pink); /* Primary pink text */
+    border: 1px solid #f8bbd0; /* Soft pink border */
+    border-left: 5px solid var(--primary-pink); /* Primary pink accent line */
+}
+
+/* Responsive adjustment for status messages */
+@media (max-width: 992px) {
+    /* Match form section width adjustment */
+    .status-message {
+        width: 90%; 
+        margin-left: 20px;
+    }
+}
+@media (max-width: 576px) {
+    .status-message {
+        margin-left: 15px;
+        font-size: 14px;
+        padding: 12px 15px;
+    }
+}

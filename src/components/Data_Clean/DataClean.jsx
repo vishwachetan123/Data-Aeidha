@@ -1367,64 +1367,60 @@ const DataClean = () => {
     }
   }, []);
 
-  // Connection path function - Cubic Bezier with Horizontal Force
+  // Connection path function - Cubic Bezier with Horizontal Force (n8n style)
   const connectionPath = (from, to) => {
     const x1 = from.position.x;
     const y1 = from.position.y;
     const x2 = to.position.x;
     const y2 = to.position.y;
 
-    // Calculate distance to determine how "deep" the curve should be
-    // This mimics the 'roundness: 0.4' from your vis-network options
-    const dist = Math.abs(x2 - x1) + Math.abs(y2 - y1);
+    // Calculate distance to determine control points
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.sqrt(dx * dx + dy * dy);
     
-    // Controls how far the curve extends horizontally before bending
-    // 0.4 is the roundness factor you liked in the previous file
-    const curvature = 0.4; 
+    // n8n style: straight lines with small curves at ends
+    const controlOffset = Math.min(dist * 0.3, 100);
     
-    // Ensure a minimum curve so lines don't look flat if nodes are close
-    const controlOffset = Math.max(dist * curvature, 60);
-
-    // Control Point 1: Forces line to exit RIGHT from the source
+    // Control points for smooth bezier curve
     const cp1x = x1 + controlOffset;
     const cp1y = y1;
-
-    // Control Point 2: Forces line to enter LEFT into the target
     const cp2x = x2 - controlOffset;
     const cp2y = y2;
 
-    // Cubic Bezier SVG Command: M (Start) C (Control1), (Control2), (End)
+    // Cubic Bezier SVG Command
     const d = `M ${x1} ${y1} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x2} ${y2}`;
 
-    // Calculate label position (Midpoint of a Cubic Bezier at t=0.5)
-    // Formula: B(t) = (1-t)^3*P0 + 3*(1-t)^2*t*P1 + 3*(1-t)*t^2*P2 + t^3*P3
-    const t = 0.5;
-    const labelX = (1-t)**3*x1 + 3*(1-t)**2*t*cp1x + 3*(1-t)*t**2*cp2x + t**3*x2;
-    const labelY = (1-t)**3*y1 + 3*(1-t)**2*t*cp1y + 3*(1-t)*t**2*cp2y + t**3*y2;
+    // Calculate position for arrow (near the end)
+    const t = 0.85; // Position arrow near the end
+    const arrowX = (1-t)**3*x1 + 3*(1-t)**2*t*cp1x + 3*(1-t)*t**2*cp2x + t**3*x2;
+    const arrowY = (1-t)**3*y1 + 3*(1-t)**2*t*cp1y + 3*(1-t)*t**2*cp2y + t**3*y2;
 
     return {
       d,
-      labelX,
-      labelY
+      arrowX,
+      arrowY,
+      angle: Math.atan2(arrowY - y1, arrowX - x1) * 180 / Math.PI
     };
   };
 
-  // Render connections between nodes in sequence
+  // Render connections between nodes in sequence (n8n style)
   const renderConnections = () => {
-    // Define arrow marker
+    // Define n8n-style arrow marker
     const arrowMarker = React.createElement('defs', { key: 'arrow-marker' },
       React.createElement('marker', {
-        id: 'arrowhead',
-        markerWidth: '10',
-        markerHeight: '7',
-        refX: '9',
-        refY: '3.5',
+        id: 'n8n-arrowhead',
+        markerWidth: '6',
+        markerHeight: '6',
+        refX: '5',
+        refY: '3',
         orient: 'auto',
         markerUnits: 'strokeWidth'
       },
-        React.createElement('polygon', {
-          points: '0 0, 10 3.5, 0 7',
-          fill: '#3b82f6'
+        React.createElement('path', {
+          d: 'M 0,0 L 6,3 L 0,6 Z',
+          fill: '#000000',
+          stroke: 'none'
         })
       )
     );
@@ -1437,42 +1433,42 @@ const DataClean = () => {
 
       const p = connectionPath(prevOp, op);
       const isSelected = selectedOperationId === op.id || selectedOperationId === prevOp.id;
-      
-      // Calculate direction for arrow
-      const angle = Math.atan2(p.labelY - prevOp.position.y, p.labelX - prevOp.position.x) * 180 / Math.PI;
 
       return React.createElement(
         'g',
         { key: `${prevOp.id}-${op.id}` },
         [
-          // Main connection path with arrow
+          // Main connection path with n8n style
           React.createElement('path', {
             d: p.d,
             fill: 'none',
-            stroke: isSelected ? '#3b82f6' : '#94a3b8',
-            strokeWidth: isSelected ? '3' : '2',
+            stroke: '#000000',
+            strokeWidth: '1.5',
             strokeLinecap: 'round',
-            markerEnd: 'url(#arrowhead)'
+            markerEnd: 'url(#n8n-arrowhead)',
+            className: 'n8n-connection'
           }),
-          // Connection label background
+          // Connection label background (optional)
           React.createElement('rect', {
-            x: p.labelX - 44,
-            y: p.labelY - 11,
-            width: 88,
-            height: 22,
-            rx: 11,
-            fill: isSelected ? '#dbeafe' : '#fff',
-            stroke: isSelected ? '#3b82f6' : '#e2e8f0',
-            strokeWidth: isSelected ? '1.5' : '1'
+            x: p.arrowX - 30,
+            y: p.arrowY - 8,
+            width: 60,
+            height: 16,
+            rx: 8,
+            fill: '#ffffff',
+            stroke: '#e5e7eb',
+            strokeWidth: '1',
+            className: 'n8n-connection-label'
           }),
           // Connection label text
           React.createElement('text', {
-            x: p.labelX,
-            y: p.labelY + 5,
-            fontSize: '12',
+            x: p.arrowX,
+            y: p.arrowY + 4,
+            fontSize: '10',
             textAnchor: 'middle',
-            fill: isSelected ? '#1e40af' : '#0f172a',
-            fontWeight: isSelected ? '600' : 'normal'
+            fill: '#4b5563',
+            fontWeight: '500',
+            className: 'n8n-connection-text'
           }, `Step ${i}`)
         ]
       );
@@ -2375,26 +2371,6 @@ const DataClean = () => {
           >
             Add Data Source
           </button>
-          <div className="zoom-controls" style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-            <button onClick={zoomOut} style={{ padding: '6px 12px', border: '1px solid #e5e7eb', borderRadius: '8px', background: '#fff', cursor: 'pointer' }}>−</button>
-            <button onClick={zoomReset} style={{ padding: '6px 12px', border: '1px solid #e5e7eb', borderRadius: '8px', background: '#fff', cursor: 'pointer' }}>100%</button>
-            <button onClick={zoomIn} style={{ padding: '6px 12px', border: '1px solid #e5e7eb', borderRadius: '8px', background: '#fff', cursor: 'pointer' }}>+</button>
-            <span style={{ minWidth: '50px', textAlign: 'center', fontSize: '14px', color: '#4b5563' }}>
-              {Math.round(scale * 100)}%
-            </span>
-          </div>
-          <button
-            onClick={autoAdjust}
-            style={{
-              padding: '6px 12px',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              background: '#fff',
-              cursor: 'pointer'
-            }}
-          >
-            Auto Adjust
-          </button>
         </div>
       </div>
 
@@ -2423,7 +2399,8 @@ const DataClean = () => {
             background: 'white',
             borderRadius: '12px',
             border: '1px solid #e5e7eb',
-            overflow: 'hidden'
+            overflow: 'hidden',
+            position: 'relative'
           }}>
             <div
               className="hj-canvas"
@@ -2441,6 +2418,132 @@ const DataClean = () => {
                 }
               }}
             >
+              {/* Zoom Controls - Positioned inside canvas */}
+              <div className="zoom-controls-canvas" style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                zIndex: 100,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: 'rgba(255, 255, 255, 0.9)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid #e5e7eb',
+                borderRadius: '8px',
+                padding: '6px 8px',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+              }}>
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    zoomOut();
+                  }}
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    background: '#fff',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '14px',
+                    color: '#4b5563',
+                    transition: 'all 0.2s ease',
+                    ':hover': {
+                      background: '#f3f4f6',
+                      borderColor: '#9ca3af'
+                    }
+                  }}
+                  title="Zoom Out"
+                >
+                  −
+                </button>
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    zoomReset();
+                  }}
+                  style={{
+                    padding: '0 12px',
+                    height: '28px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    background: '#fff',
+                    cursor: 'pointer',
+                    fontSize: '12px',
+                    color: '#4b5563',
+                    transition: 'all 0.2s ease',
+                    ':hover': {
+                      background: '#f3f4f6',
+                      borderColor: '#9ca3af'
+                    }
+                  }}
+                  title="Reset Zoom"
+                >
+                  {Math.round(scale * 100)}%
+                </button>
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    zoomIn();
+                  }}
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    background: '#fff',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '14px',
+                    color: '#4b5563',
+                    transition: 'all 0.2s ease',
+                    ':hover': {
+                      background: '#f3f4f6',
+                      borderColor: '#9ca3af'
+                    }
+                  }}
+                  title="Zoom In"
+                >
+                  +
+                </button>
+                <div style={{
+                  width: '1px',
+                  height: '20px',
+                  background: '#e5e7eb',
+                  margin: '0 4px'
+                }} />
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    autoAdjust();
+                  }}
+                  style={{
+                    padding: '0 12px',
+                    height: '28px',
+                    border: '1px solid #3b82f6',
+                    borderRadius: '6px',
+                    background: '#3b82f6',
+                    cursor: 'pointer',
+                    fontSize: '12px',
+                    color: 'white',
+                    transition: 'all 0.2s ease',
+                    ':hover': {
+                      background: '#2563eb',
+                      borderColor: '#2563eb'
+                    }
+                  }}
+                  title="Auto Adjust Layout"
+                >
+                  Auto
+                </button>
+              </div>
+              
               <div
                 ref={zoomWrapRef}
                 style={{

@@ -2,6 +2,7 @@
 import React, { useState, createElement } from "react";
 import { DataSelectionProvider } from "../contexts/DataSelectionContext";
 import { PipelineProvider } from "../contexts/PipelineContext";
+import { AssessmentProvider } from "../contexts/AssessmentContext";
 import DataProvider from "../contexts/DataContext.jsx";
 import HomeLanding from "../screens/Home_Landing/HomeLanding.jsx";
 import AppShell from "./layout/AppShell.jsx";
@@ -28,8 +29,13 @@ import Cbutton from "../components/cbutton/Cbutton";
 import ProductScoping from "../components/RGM/product_scope";
 // import ProductScoping from "../components/RGM/ProductScopingTest";
 import PreModelling from "../components/pre modelling/pre_modelling";
-import DataClean from "../components/Data_Clean/DataClean.jsx";
+
 import DataMarketplace from "../components/Data_Marketplace/DataMarketplace.jsx";
+import DataClean from "../components/Data_Clean/DataClean.jsx";
+// import DataClean2 from "../components/n8nLikeCanvas/N8nCanvas.jsx";
+
+// import DataClean2 from "../components/n8nLikeCanvas/N8nCanvas.jsx";
+// import N8nCanvas from "../components/n8nLikeCanvas/N8nCanvas.jsx";
 
 export default function App() {
   const [active, setActive] = useState("home");
@@ -88,9 +94,9 @@ export default function App() {
 
       case "DataProfile":
         return createElement(PowerBIDataQualityDashboard, { onClose: () => setActive("home") });
-      
+
       case "InputDQChecks":
-        return createElement(ErrorBoundary, null, 
+        return createElement(ErrorBoundary, null,
           createElement(InputDQChecks, { onClose: () => setActive("home") })
         );
 
@@ -108,29 +114,29 @@ export default function App() {
 
       case "connectionCheck":
         return createElement(ConnectionCheck, { onClose: () => setActive("home") });
-        
+
       case "storeMapping":
         return createElement(StoreMapping, { onClose: () => setActive("home") });
-        
+
       case "productMapping":
         return createElement(ProductMapping, { onClose: () => setActive("home") });
-        
+
       case "outputQCChecks":
         return createElement(OutputQCChecks, { onClose: () => setActive("home") });
-        
+
       case "dataGovernanceReport":
         return createElement(DataGovernanceReport, { onClose: () => setActive("home") });
-        
+
       case "dataFlow":
         return createElement(DataFlow, { onClose: () => setActive("home") });
-        
+
       case "chatBot":
         return createElement(ChatBot, { onClose: () => setActive("home") });
-        
+
       case "productScope":
         console.log('Rendering ProductScoping component');
         return createElement(ProductScoping, { onClose: () => setActive("home") });
-        
+
       case "preModelling":
         console.log('Rendering PreModelling component');
         return createElement(PreModelling, { onClose: () => setActive("home") });
@@ -166,7 +172,7 @@ export default function App() {
       preModelling: 'preModelling',
       connectionCheck: 'connectionCheck'
     };
-    
+
     console.log('Sidebar item clicked:', key, 'Mapped to route:', routeMap[key] || key);
     setActive(routeMap[key] || key);
   };
@@ -174,56 +180,58 @@ export default function App() {
     <div className="app">
       <DataSelectionProvider>
         <PipelineProvider>
-          <DataProvider>
-            <AppShell
-              headerSlot={
-                <TopNavigator 
-                  items={[
-                    { key: "home", label: "Home" },
-                    { key: "framework", label: "Framework" },
-                    { key: "executive", label: "Executive Summary" },
-                    { key: "harmonize", label: "Harmonize" },
-                  ]}
-                  activeKey={active}
-                  onChange={handleTopNavChange}
-                  onPrev={() => window.history.back()}
-                  onNext={() => window.history.forward()}
-                  onLogout={() => console.log("Logout")}
-                  user={{ name: "Aralikatti, Devaraj" }}
-                  onToggleSidebar={toggleSidebar}
-                  sidebarCollapsed={sidebarCollapsed}
-                />
-              }
-              sidebarSlot={
-                <Sidebar
-                  activePage={active}
-                  onSelectDataFaq={() => handleSidebarChange("dataFaq")}
-                  onSelectDataProfile={() => handleSidebarChange("dataProfile")}
-                  onSelectInputDQChecks={() => handleSidebarChange("dataQuality")}
-                  onSelectIssueReport={() => handleSidebarChange("issueReport")}
-                  onSelectOutputQCChecks={() => handleSidebarChange("outputQCChecks")}
-                  onSelectDataGovernanceReport={() => handleSidebarChange("dataGovernanceReport")}
-                  onSelectPotentialIssues={() => handleSidebarChange("potentialIssues")}
-                  onSelectDataInsights={() => handleSidebarChange("dataInsights")}
-                  onSelectProductMapping={() => handleSidebarChange("productMapping")}
-                  onSelectStoreMapping={() => handleSidebarChange("storeMapping")}
-                  onSelectDataFlow={() => handleSidebarChange("dataFlow")}
-                  onSelectProductScoping={() => handleSidebarChange("productScoping")}
-                  onSelectPreModelling={() => handleSidebarChange("preModelling")}
-                  onSelectDataMarket={() => handleSidebarChange("dataMarket")}
-                  onSelectDataMarketplace={() => handleSidebarChange("dataMarketplace")}
-                  onSelectConnectionCheck={() => handleSidebarChange("connectionCheck")}
-                  onSelectDataClean={() => handleSidebarChange("DataClean")}
-                  collapsed={sidebarCollapsed}
-                  onToggleCollapse={toggleSidebar}
-                />
-              }
-              sidebarCollapsed={sidebarCollapsed}
-            >
-              {renderContent()}
-              <Cbutton />
-            </AppShell>
-          </DataProvider>
+          <AssessmentProvider>
+            <DataProvider>
+              <AppShell
+                headerSlot={
+                  <TopNavigator
+                    items={[
+                      { key: "home", label: "Home" },
+                      { key: "framework", label: "Framework" },
+                      { key: "executive", label: "Executive Summary" },
+                      { key: "harmonize", label: "Harmonize" },
+                    ]}
+                    activeKey={active}
+                    onChange={handleTopNavChange}
+                    onPrev={() => window.history.back()}
+                    onNext={() => window.history.forward()}
+                    onLogout={() => console.log("Logout")}
+                    user={{ name: "Aralikatti, Devaraj" }}
+                    onToggleSidebar={toggleSidebar}
+                    sidebarCollapsed={sidebarCollapsed}
+                  />
+                }
+                sidebarSlot={
+                  <Sidebar
+                    activePage={active}
+                    onSelectDataFaq={() => handleSidebarChange("dataFaq")}
+                    onSelectDataProfile={() => handleSidebarChange("dataProfile")}
+                    onSelectInputDQChecks={() => handleSidebarChange("dataQuality")}
+                    onSelectIssueReport={() => handleSidebarChange("issueReport")}
+                    onSelectOutputQCChecks={() => handleSidebarChange("outputQCChecks")}
+                    onSelectDataGovernanceReport={() => handleSidebarChange("dataGovernanceReport")}
+                    onSelectPotentialIssues={() => handleSidebarChange("potentialIssues")}
+                    onSelectDataInsights={() => handleSidebarChange("dataInsights")}
+                    onSelectProductMapping={() => handleSidebarChange("productMapping")}
+                    onSelectStoreMapping={() => handleSidebarChange("storeMapping")}
+                    onSelectDataFlow={() => handleSidebarChange("dataFlow")}
+                    onSelectProductScoping={() => handleSidebarChange("productScoping")}
+                    onSelectPreModelling={() => handleSidebarChange("preModelling")}
+                    onSelectDataMarket={() => handleSidebarChange("dataMarket")}
+                    onSelectDataMarketplace={() => handleSidebarChange("dataMarketplace")}
+                    onSelectConnectionCheck={() => handleSidebarChange("connectionCheck")}
+                    onSelectDataClean={() => handleSidebarChange("DataClean")}
+                    collapsed={sidebarCollapsed}
+                    onToggleCollapse={toggleSidebar}
+                  />
+                }
+                sidebarCollapsed={sidebarCollapsed}
+              >
+                {renderContent()}
+                <Cbutton />
+              </AppShell>
+            </DataProvider>
+          </AssessmentProvider>
         </PipelineProvider>
       </DataSelectionProvider>
     </div>

@@ -1,0 +1,129 @@
+/* General Admin Container */
+.admin-container {
+  padding: 2rem;
+  background-color: #f0f2f5; /* A light grey background */
+  height: 100%;
+}
+
+/* Upload Type Toggle */
+.upload-toggle {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.upload-toggle label {
+  padding: 0.75rem 1rem;
+  background-color: #f7fafc;
+  color: #4a5568;
+  font-weight: 600;
+  border-right: 1px solid #cbd5e0;
+}
+
+.upload-toggle button {
+  flex-grow: 1;
+  padding: 0.75rem;
+  border: none;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.upload-toggle button.active {
+  background-color: #2d3e50;
+  color: #ffffff;
+}
+
+.upload-toggle button:not(.active):hover {
+  background-color: #edf2f7;
+}
+
+.full-width {
+  grid-column: span 2;
+}
+
+input[type="file"] {
+  padding: 0.5rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 4px;
+}
+
+/* Admin Login Page Styles */
+.admin-login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* Full viewport height */
+  background-color: #f0f2f5;
+}
+
+.admin-login-box {
+  padding: 2rem 3rem;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.admin-login-box h2 {
+  margin-bottom: 1.5rem;
+  color: #1a202c; /* Dark grey text */
+  font-size: 1.75rem;
+}
+
+.input-group {
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #4a5568; /* Medium grey text */
+  font-weight: 600;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e0; /* Light grey border */
+  border-radius: 4px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #4299e1; /* Blue border on focus */
+  box-shadow: 0 0 0 1px #4299e1;
+}
+
+.btn-login {
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background-color: #2d3e50; /* Primary button color */
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-login:hover {
+  background-color: #1a202c; /* Darker shade on hover */
+}
+
+.error-message {
+  color: #e53e3e; /* Red for errors */
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}

@@ -1,0 +1,464 @@
+/* Progress Item Container */
+.progress-item {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid #e5e7eb;
+}
+
+/* Progress Toggle Header (replacing header) */
+.progress-toggle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  gap: 12px;
+}
+
+.progress-main-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  transition: all 0.2s ease;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.progress-main-toggle:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.progress-main-toggle svg {
+  flex-shrink: 0;
+}
+
+.progress-main-toggle span:first-of-type {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-percent-badge {
+  background: #e5e7eb;
+  color: #374151;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Details Button */
+.details-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 12px;
+  width: 100%;
+  justify-content: center;
+}
+
+.details-button:hover {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+}
+
+.details-button .info-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Progress Status Text (replacing icon) */
+.progress-status-text {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-right: 12px;
+  flex-shrink: 0;
+  min-width: 80px;
+  text-align: center;
+}
+
+.progress-origin {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* Metrics as Simple List */
+.progress-metrics-list {
+  margin-top: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #f9fafb;
+  overflow: hidden;
+}
+
+.metric-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 13px;
+}
+
+.metric-list-item:last-child {
+  border-bottom: none;
+}
+
+.metric-list-item:nth-child(even) {
+  background: #ffffff;
+}
+
+.metric-name {
+  font-weight: 500;
+  color: #4b5563;
+  flex: 1;
+}
+
+.metric-value {
+  font-weight: 600;
+  color: #111827;
+  margin-left: 12px;
+}
+
+/* Progress Details (legacy - keep for backward compatibility) */
+.progress-details {
+  display: none;
+}
+
+.progress-name {
+  display: none;
+}
+
+.progress-status {
+  display: none;
+}
+
+/* Progress Actions (legacy - keep for backward compatibility) */
+.progress-actions {
+  display: none;
+}
+
+/* Progress Bar Container (legacy - keep for backward compatibility) */
+.progress-bar-container {
+  display: none;
+}
+
+/* Progress Content */
+.progress-content {
+  padding: 16px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+/* Progress Bar in Toggle Header */
+.progress-bar-toggle-container {
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  margin: 0 16px 12px 16px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-bar-toggle-container .progress-bar {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Path */
+.progress-path {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Metrics (legacy - keep for backward compatibility) */
+.progress-metrics {
+  display: none;
+}
+
+/* Cancel Button */
+.cancel-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 12px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s;
+}
+
+.cancel-button:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+/* Modal Styles */
+.progress-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+
+.progress-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #111827;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.modal-content {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.detail-label {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.detail-value {
+  color: #111827;
+  font-weight: 500;
+}
+
+.metrics-section {
+  margin-top: 20px;
+}
+
+.metrics-section h4 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #374151;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.metric-detail {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.metric-detail-label {
+  font-weight: 500;
+  color: #4b5563;
+  margin-right: 4px;
+}
+
+.metric-detail-value {
+  font-weight: 600;
+  color: #111827;
+}
+
+.metric-description {
+  font-size: 13px;
+  color: #6b7280;
+  margin-top: 4px;
+  padding-left: 12px;
+  border-left: 2px solid #e5e7eb;
+}
+
+.additional-details {
+  margin-top: 20px;
+}
+
+.additional-details h4 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #374151;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-footer {
+  padding: 16px 20px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.modal-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.modal-button:not(.cancel) {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.modal-button:not(.cancel):hover {
+  background: #e5e7eb;
+}
+
+.modal-button.cancel {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.modal-button.cancel:hover {
+  background: #fecaca;
+}
+
+/* Animations */
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .progress-header {
+    padding: 10px 12px;
+  }
+  
+  .progress-icon {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .progress-name {
+    font-size: 14px;
+  }
+  
+  .progress-status {
+    font-size: 11px;
+  }
+  
+  .progress-percent {
+    min-width: 36px;
+    font-size: 13px;
+  }
+  
+  .progress-content {
+    padding: 12px;
+  }
+  
+  .progress-modal {
+    max-width: 100%;
+    border-radius: 8px 8px 0 0;
+    margin-top: auto;
+  }
+  
+  .modal-content {
+    padding: 16px;
+  }
+  
+  .modal-footer {
+    padding: 12px 16px;
+  }
+  
+  .modal-button {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}

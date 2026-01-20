@@ -1,6 +1,7 @@
 // src/app/layout/AppShell.jsx
 import React, { createElement } from "react";
 import styles from "./AppShell.module.css";
+import GlobalPipelineToggle from "../../components/GlobalPipelineToggle/GlobalPipelineToggle.jsx";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -41,6 +42,8 @@ export default function AppShell({
         { className: styles.mainContent },
         children
       )
-    )
+    ),
+    // Global Pipeline Toggle - appears on all screens
+    createElement(GlobalPipelineToggle)
   );
 }

@@ -22,5 +22,12 @@ export default function Dashboard() {
     createElement(HexagonJoiner, null)
   );
 
-  return createElement("div", { className: "card" }, kpis, hexagonSection);
+  const dashboardHeader = createElement(
+    "div",
+    { className: styles.dashboardHeader },
+    createElement("h1", { className: styles.dashboardTitle }, "Dashboard"),
+    createElement("p", { className: styles.dashboardSubtitle }, "Overview of key metrics and data visualization")
+  );
+
+  return createElement("div", { className: "card" }, dashboardHeader, kpis, hexagonSection);
 }

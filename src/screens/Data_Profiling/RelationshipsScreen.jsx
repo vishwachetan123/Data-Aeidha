@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import Icon from '../../components/common/Icon';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
   PieChart, Pie, Legend, CartesianGrid, LineChart, Line, AreaChart, Area,
@@ -379,7 +378,7 @@ const RelationshipsScreen = () => {
         {/* KPI Cards */}
         <div className="kpi-grid-powerbi">
           <div className="kpi-card-powerbi primary">
-            <div className="kpi-icon"><Icon name="link" className="primary" /></div>
+            <div className="kpi-icon">🔗</div>
             <div className="kpi-content">
               <div className="kpi-value">{relationshipMetrics.healthScore}%</div>
               <div className="kpi-label">Relationship Health</div>
@@ -387,21 +386,21 @@ const RelationshipsScreen = () => {
             </div>
           </div>
           <div className="kpi-card-powerbi">
-            <div className="kpi-icon"><Icon name="check_circle" className="success" /></div>
+            <div className="kpi-icon">✓</div>
             <div className="kpi-content">
               <div className="kpi-value">{relationshipMetrics.avgIntegrity}%</div>
               <div className="kpi-label">Data Integrity</div>
             </div>
           </div>
           <div className="kpi-card-powerbi">
-            <div className="kpi-icon"><Icon name="flash_on" className="warning" /></div>
+            <div className="kpi-icon">⚡</div>
             <div className="kpi-content">
               <div className="kpi-value">{dataFlowMetrics.avgReliability}%</div>
               <div className="kpi-label">Flow Reliability</div>
             </div>
           </div>
           <div className="kpi-card-powerbi">
-            <div className="kpi-icon"><Icon name="vpn_key" className="info" /></div>
+            <div className="kpi-icon">🔑</div>
             <div className="kpi-content">
               <div className="kpi-value">{relationshipMetrics.foreignKeyCount}</div>
               <div className="kpi-label">Foreign Keys</div>
@@ -703,7 +702,7 @@ const RelationshipsScreen = () => {
             <div className="impact-grid">
               <div className="impact-card critical">
                 <div className="impact-header">
-                  <div className="impact-icon"><Icon name="warning" className="warning" size="large" /></div>
+                  <div className="impact-icon">⚠️</div>
                   <div className="impact-title">Critical Dependencies</div>
                 </div>
                 <div className="impact-content">
@@ -724,7 +723,7 @@ const RelationshipsScreen = () => {
 
               <div className="impact-card recommendation">
                 <div className="impact-header">
-                  <div className="impact-icon"><Icon name="lightbulb" className="info" size="large" /></div>
+                  <div className="impact-icon">💡</div>
                   <div className="impact-title">Optimization Suggestions</div>
                 </div>
                 <div className="impact-content">
@@ -745,7 +744,7 @@ const RelationshipsScreen = () => {
 
               <div className="impact-card trend">
                 <div className="impact-header">
-                  <div className="impact-icon"><Icon name="trending_up" className="primary" size="large" /></div>
+                  <div className="impact-icon">📈</div>
                   <div className="impact-title">Relationship Trends</div>
                 </div>
                 <div className="impact-content">
@@ -766,7 +765,7 @@ const RelationshipsScreen = () => {
 
               <div className="impact-card coverage">
                 <div className="impact-header">
-                  <div className="impact-icon"><Icon name="track_changes" className="secondary" size="large" /></div>
+                  <div className="impact-icon">🎯</div>
                   <div className="impact-title">Coverage Analysis</div>
                 </div>
                 <div className="impact-content">

@@ -21,7 +21,7 @@ body, html {
   max-height: 80vh;
   overflow-y: auto;
   margin-left: 0;
-  padding-left: 60px; /* Add left padding to account for sidebar */
+  padding-left: 60px;
   box-sizing: border-box;
   font-family: inherit;
 }
@@ -33,6 +33,7 @@ body, html {
   margin-bottom: 30px;
   margin-top: 75px;
 }
+
 .tab-selector button {
   margin: 0 15px;
   padding: 12px 24px;
@@ -46,6 +47,7 @@ body, html {
   transition: all 0.3s ease;
   cursor: pointer;
 }
+
 .tab-selector .active {
   color: var(--accent, #9c27b0);
   border-bottom: 3px solid var(--accent, #9c27b0);
@@ -71,6 +73,7 @@ body, html {
   align-items: center;
   margin-bottom: 20px;
 }
+
 .controls select,
 .controls button {
   padding: 12px 18px;
@@ -81,6 +84,7 @@ body, html {
   min-width: 150px;
   transition: 0.2s ease-in-out;
 }
+
 .controls button {
   background: #9c27b0;
   color: white;
@@ -88,38 +92,39 @@ body, html {
   border: none;
   box-shadow: 0 4px 10px rgba(156, 39, 176, 0.3);
 }
+
 .controls button:hover:not(:disabled) {
   background: #7b1fa2;
   transform: translateY(-2px);
   box-shadow: 0 6px 12px rgba(156, 39, 176, 0.4);
 }
+
 .controls button:disabled {
   background: #ddd;
   cursor: not-allowed;
 }
+
 .secondary-button:disabled,
 .commit-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
 /* KPI Preview Card */
 .kpi-preview {
   display: flex;
-  justify-content: center; /* horizontally center */
+  justify-content: center;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin: 20px auto 20px auto;
+  margin: 20px auto;
   background: #e6e0e9;
   border: 1px solid #e6e2d3;
   border-radius: 30px;
   padding: 24px;
-  margin-top: 20px;
-  margin-bottom: 30px;
   max-width: 300px;
   font-size: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  
 }
 
 .kpi-preview h3 {
@@ -146,6 +151,7 @@ body, html {
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(156, 39, 176, 0.2);
 }
+
 .kpi-preview button:hover {
   background: #7b1fa2;
   box-shadow: 0 6px 12px rgba(156, 39, 176, 0.3);
@@ -157,7 +163,9 @@ body, html {
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 20px;
 }
-.kpi-card input[type="text"], .kpi-card select {
+
+.kpi-card input[type="text"],
+.kpi-card select {
   width: 100%;
   padding: 10px 12px;
   font-size: 1rem;
@@ -173,23 +181,11 @@ body, html {
   color: #3a3a3a;
   font-size: 1.1rem;
 }
+
 .kpi-card p {
   margin-top: 8px;
   font-size: 1.6rem;
 }
-
-/* KPI Card Edit Mode */
-.kpi-card input[type="text"] {
-  width: 100%;
-  padding: 10px 12px;
-  font-size: 1rem;
-  border: 1px solid #0d030f;
-  border-radius: 8px;
-  box-sizing: border-box;
-  margin-bottom: 10px;
-  font-family: 'Segoe UI', sans-serif;
-}
-
 
 .kpi-card button {
   padding: 8px 12px;
@@ -201,6 +197,7 @@ body, html {
   margin-right: 8px;
   transition: color 0.2s, background-color 0.2s;
 }
+
 .kpi-card button:hover {
   background: #9c27b0;
   color: #fff;
@@ -212,6 +209,7 @@ body, html {
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: 24px;
 }
+
 .chart-card {
   background: #d890de;
   padding: 20px;
@@ -219,6 +217,7 @@ body, html {
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.04);
   position: relative;
 }
+
 .chart-card h4 {
   margin-top: 0;
   font-family: 'Playfair Display', serif;
@@ -230,6 +229,7 @@ body, html {
   gap: 10px;
   margin-top: 15px;
 }
+
 .edit-buttons button {
   padding: 8px 12px;
   background: transparent;
@@ -240,6 +240,7 @@ body, html {
   margin-bottom: 10px;
   transition: color 0.2s, background-color 0.2s;
 }
+
 .edit-buttons button:hover {
   background: #9c27b0;
   color: #fff;
@@ -249,6 +250,7 @@ body, html {
 .app-container::-webkit-scrollbar {
   width: 6px;
 }
+
 .app-container::-webkit-scrollbar-thumb {
   background-color: #e0e0e0;
   border-radius: 10px;
@@ -274,10 +276,6 @@ body, html {
     gap: 10px;
   }
 }
-
-/* DataInsights.css */
-
-/* Add these styles to your existing CSS file */
 
 /* Drag and Drop Styles */
 .chart-card.dragging {
@@ -314,6 +312,39 @@ body, html {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
   align-items: start;
+}
+
+/* Smooth transitions for chart repositioning */
+.charts-row .chart-card {
+  transition: all 0.3s ease;
+}
+
+.charts-row .chart-card:has(.resize-handle:hover) {
+  z-index: 100;
+}
+
+/* Enhanced resize handle styling */
+.chart-card .resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 0%, transparent 50%, #E0E0E0 50%, #E0E0E0 100%);
+  border-top-left-radius: 4px;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.chart-card .resize-handle:hover {
+  background: linear-gradient(135deg, transparent 0%, transparent 50%, #0078D4 50%, #0078D4 100%);
+  opacity: 1;
+}
+
+.chart-card .resize-handle:active {
+  background: linear-gradient(135deg, transparent 0%, transparent 50%, #005A9E 50%, #005A9E 100%);
 }
 
 /* Smooth transitions */
@@ -390,4 +421,42 @@ body, html {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
+}
+
+
+.chart-card {
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.chart-card.expanded {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  width: auto !important;
+  height: auto !important;
+  z-index: 1000;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.chart-card .resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 0%, transparent 50%, #E0E0E0 50%, #E0E0E0 100%);
+}
+
+.chart-card .resize-handle:hover {
+  background: linear-gradient(135deg, transparent 0%, transparent 50%, #0078D4 50%, #0078D4 100%);
+}
+
+ .dashboard-content {
+    --sidebar-width: ${showBuilder ? '280px' : '60px'};
+    --header-height: 54px;
+    --tab-height: 40px;
 }

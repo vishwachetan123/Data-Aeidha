@@ -1,0 +1,122 @@
+.chart-layout {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.layout-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 4px;
+  padding: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.layout-options button {
+  background: none;
+  border: 1px solid #ddd;
+  padding: 5px 10px;
+  margin: 0 2px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.layout-options button.active {
+  background: #0078d4;
+  color: white;
+  border-color: #0078d4;
+}
+
+.charts-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ccc #f5f5f5;
+}
+
+.horizontal-layout {
+  flex-direction: row;
+}
+
+.vertical-layout {
+  flex-direction: column;
+}
+
+.chart-container {
+  position: relative;
+  min-width: 300px;
+  height: 100%;
+  border: 1px solid #ddd;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+}
+
+.chart-container.expanded {
+  flex: 1 0 100% !important;
+  min-width: 100% !important;
+  z-index: 10;
+}
+
+.chart-header {
+  padding: 8px 12px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chart-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #0078d4;
+  cursor: col-resize;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.chart-container:hover .resize-handle {
+  opacity: 1;
+}
+
+.resize-handle:hover,
+.resize-handle:active {
+  background: #005a9e;
+  width: 6px;
+}
+
+/* Custom scrollbar for WebKit browsers */
+.charts-container::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.charts-container::-webkit-scrollbar-track {
+  background: #f5f5f5;
+}
+
+.charts-container::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 4px;
+}
+
+.charts-container::-webkit-scrollbar-thumb:hover {
+  background: #aaa;
+}

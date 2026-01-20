@@ -23,7 +23,7 @@ const Sidebar = ({
   onSelectDataMarket = () => {},
   onSelectDataMarketplace = () => {},
   onSelectConnectionCheck = () => {},
-  onSelectDataClean = () => {}
+  onSelectDataClean,
 }) => {
   const e = React.createElement;
 
@@ -38,8 +38,7 @@ const Sidebar = ({
     pipelineMonitor: false,
     chatbot: false,
     rgm: false,
-    dataSource: false
-  });
+    dataSource: false  });
 
   const pageToSection = {
     DataProfile: "dataQuality",
@@ -58,8 +57,7 @@ const Sidebar = ({
     dataMarketplace: "dataMarket",
     productScoping: "rgm",
     preModelling: "rgm",
-    connectionCheck: "dataSource"
-  };
+    connectionCheck: "dataSource"  };
 
   useEffect(() => {
     const targetSection = pageToSection[activePage];
@@ -174,7 +172,9 @@ const Sidebar = ({
     {
       key: "dataCleaning",
       title: "Data Cleaning",
-      items: [{ id: "DataClean", label: "Data Clean", onClick: onSelectDataClean }]
+      items: [
+        { id: "DataClean", label: "Data Clean", onClick: onSelectDataClean }
+      ]
     },
     {
       key: "dataHarmonization",

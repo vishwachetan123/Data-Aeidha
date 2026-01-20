@@ -1,5 +1,17 @@
 // In DataProfile.jsx
 import React, { useState, useEffect } from 'react';
+import { 
+  FiClock, 
+  FiCheckCircle, 
+  FiX, 
+  FiMenu, 
+  FiXCircle, 
+  FiLayout, 
+  FiDatabase, 
+  FiBarChart2, 
+  FiLink2, 
+  FiDownload 
+} from 'react-icons/fi';
 import './DataProfile.css';
 import Overview from './overview';  // Updated import name
 
@@ -47,14 +59,36 @@ const DataProfile = () => {
   }, [activeTab]);
 
   const tabs = [
-    { id: 'overview', name: 'Overview', icon: '📊', component: Overview },
- 
-    { id: 'structure', name: 'Data Structure', icon: '📋', component: DataStructureTab },
-   
-    { id: 'profile', name: 'Profile & DQ Insights', icon: '🔍', component: ProfileAndDQInsights },
-    { id: 'relationships', name: 'Relationships', icon: '🔄', component: RelationshipsScreen },
-    { id: 'export', name: 'Data Export', icon: '📤', component: DataExportScreen },
-   
+    { 
+      id: 'overview', 
+      name: 'Overview', 
+      icon: <FiLayout size={18} />, 
+      component: Overview 
+    },
+    { 
+      id: 'structure', 
+      name: 'Data Structure', 
+      icon: <FiDatabase size={18} />, 
+      component: DataStructureTab 
+    },
+    { 
+      id: 'profile', 
+      name: 'Profile & DQ Insights', 
+      icon: <FiBarChart2 size={18} />, 
+      component: ProfileAndDQInsights 
+    },
+    { 
+      id: 'relationships', 
+      name: 'Relationships', 
+      icon: <FiLink2 size={18} />, 
+      component: RelationshipsScreen 
+    },
+    { 
+      id: 'export', 
+      name: 'Data Export', 
+      icon: <FiDownload size={18} />, 
+      component: DataExportScreen 
+    }
   ];
 
   const ActiveComponent = tabs.find(tab => tab.id === activeTab)?.component;
@@ -65,19 +99,7 @@ const DataProfile = () => {
   };
 
   return (
-    <div className="data-profiling-dashboard">
-      {/* Header */}
-      <div className="dashboard-header">
-        <div className="header-left">
-          <h1>Data Profiling & Quality Dashboard</h1>
-          
-        </div>
-        <div className="header-right">
-          <div className="last-refresh">Last refresh: 2 hours ago</div>
-          <button className="refresh-btn">🔄 Refresh</button>
-        </div>
-      </div>
-
+    <div className="data-profile-container">
       {/* Navigation Tabs */}
       <div className="dashboard-tabs">
         {tabs.map(tab => (

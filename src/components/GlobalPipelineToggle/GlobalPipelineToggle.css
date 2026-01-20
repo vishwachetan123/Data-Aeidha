@@ -1,0 +1,410 @@
+/* Import the pipeline sidebar styles from overview.css */
+@import url('../../screens/Data_Profiling/overview.css');
+
+/* ============================= */
+/* PIPELINE TOGGLE BUTTON       */
+/* ============================= */
+
+.pipeline-toggle {
+  position: fixed !important;
+  right: 20px !important;
+  top: 70px !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 8px !important;
+  background: linear-gradient(135deg, #5d81bb, #859dd1) !important;
+  color: #ffffff !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px rgba(93,129,187,0.4) !important;
+  z-index: 1002 !important; /* Highest z-index to ensure it's always clickable */
+  transition: all 0.3s ease !important;
+  pointer-events: auto !important;
+}
+
+.pipeline-toggle svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: #ffffff !important;
+}
+
+.pipeline-toggle.active svg {
+  transform: rotate(180deg) !important;
+}
+
+/* ============================= */
+/* PIPELINE SIDEBAR              */
+/* ============================= */
+
+.pipeline-sidebar {
+  position: fixed !important;
+  top: 56px !important;
+  right: 0 !important;
+  width: 300px !important; /* Default width */
+  min-width: 220px !important; /* Minimum width */
+  max-width: 90vw !important; /* Maximum width */
+  height: calc(100vh - 56px) !important;
+  background: linear-gradient(rgb(212,234,255)) !important;
+  color: #2c3e55 !important;
+  z-index: 998 !important; /* Lower than sidebar (100) but above main content */
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-shadow: -4px 0 10px rgba(0,0,0,0.12) !important;
+  transition: width 0.15s ease-out;
+  will-change: width;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
+  pointer-events: auto !important; /* Ensure sidebar can receive events */
+}
+
+/* Resize handle */
+.resize-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  z-index: 999 !important; /* Higher than sidebar but below main content */
+  -webkit-app-region: no-drag;
+  touch-action: none;
+  pointer-events: auto !important;
+}
+
+/* Disable pointer events during resize to prevent text selection */
+body.resizing-active * {
+  pointer-events: none !important;
+}
+
+body.resizing-active .resize-handle {
+  pointer-events: auto !important;
+}
+
+body.resizing-active .pipeline-sidebar {
+  pointer-events: auto !important;
+}
+
+/* Container for scrollable content */
+.pipeline-scroll-container {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 8px; /* Add some padding to prevent content from being hidden under scrollbar */
+}
+
+/* Ensure the scroll container takes up full height */
+.pipeline-sidebar > .pipeline-header,
+.pipeline-sidebar > .pipeline-list {
+  padding-left: 12px;
+  padding-right: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ============================= */
+/* PIPELINE LIST                 */
+/* ============================= */
+
+.pipeline-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 8px 4px 8px 8px !important;
+  min-width: 0; /* Allow flex items to shrink below their content's minimum size */
+}
+
+/* ============================= */
+/* PIPELINE ITEM (COMPACT)       */
+/* ============================= */
+
+.pipeline-item {
+  background: rgb(62,158,255) !important;
+  border-radius: 6px !important;
+  padding: 6px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  border: 1px solid rgba(30,90,160,0.25) !important;
+  max-width: 100% !important; /* Changed from 200px to 100% */
+  margin: 0 0 6px 0 !important; /* Changed from auto to 0 for left alignment */
+  box-shadow: 0 1px 3px rgba(30,90,160,0.25) !important;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0; /* Allow the item to shrink below its content's minimum size */
+}
+
+.pipeline-item:hover {
+  background: rgb(72,168,255) !important;
+}
+
+/* ============================= */
+/* HEADER                        */
+/* ============================= */
+
+.pipeline-item-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.pipeline-icon {
+  width: 22px !important;
+  height: 22px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #eaf3ff !important;
+}
+
+.pipeline-name {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #f5faff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* ============================= */
+/* PATH (WINDOWS STYLE – LIGHT)  */
+/* ============================= */
+
+.pipeline-path {
+  font-size: 10px !important;
+  background: #eef6ff !important;
+  color: #2b4c75 !important;
+  border-radius: 3px !important;
+  padding: 2px 4px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  border: 1px solid #c6ddf5 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 2px !important;
+  font-size: 10px !important;
+  color: #f0f4f8 !important;
+  opacity: 0.9 !important;
+  line-height: 1.2 !important;
+  margin-top: 2px !important;
+  max-width: 100% !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: auto !important;
+}
+
+.pipeline-path .path-segment:last-child {
+  background: #d9ecff !important;
+  color: #1e5aa0 !important;
+  padding: 0 4px !important;
+}
+
+/* ============================= */
+/* METRICS (INLINE CHIPS)        */
+/* ============================= */
+
+.pipeline-metrics {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 4px 0 2px 0 !important;
+  padding: 0 2px !important;
+}
+
+.metric-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 10px !important;
+  padding: 2px 8px !important;
+  border-radius: 12px !important;
+  background: rgba(235,245,255,0.35) !important;
+  color: #1e5aa0 !important;
+  border: 1px solid rgba(120,170,220,0.4) !important;
+}
+
+.metric-label {
+  font-weight: 600 !important;
+  color: #1e5aa0 !important;
+}
+
+.metric-value {
+  font-weight: 600 !important;
+  color: #3a6fa8 !important;
+}
+
+/* Status dots */
+.metric-status {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+}
+
+/* Complete */
+.metric-item.complete {
+  background: rgba(210,240,255,0.7) !important;
+  border-color: #7cb8e6 !important;
+}
+
+.metric-item.complete .metric-status {
+  background: #4da3ff !important;
+}
+
+/* Processing */
+.metric-item.processing {
+  background: rgba(220,235,255,0.8) !important;
+  border-color: #8fc2ff !important;
+}
+
+.metric-item.processing .metric-status {
+  background: #2f81f7 !important;
+  animation: pulse 1.5s infinite !important;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* ============================= */
+/* PROGRESS BAR (LIGHT MATCH)    */
+/* ============================= */
+
+.pipeline-progress {
+  width: 90% !important;
+  height: 3px !important;
+  background: #cfe6ff !important;
+  border-radius: 2px !important;
+  margin: 4px auto 2px auto !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.pipeline-list .pipeline-item .pipeline-progress .pipeline-progress-bar {
+  height: 100% !important;
+  background: #ffffff !important;
+  border-radius: 2px !important;
+  transition: width 0.3s ease-out !important;
+}
+
+/* ============================= */
+/* META INFO                     */
+/* ============================= */
+
+.pipeline-meta {
+  font-size: 9px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  padding: 2px 6px 0 6px !important;
+  color: #355c8a !important;
+}
+
+.pipeline-meta svg {
+  width: 10px !important;
+  height: 10px !important;
+  color: inherit !important;
+}
+
+/* ============================= */
+/* CANCEL BUTTON                 */
+/* ============================= */
+
+.pipeline-cancel {
+  position: absolute !important;
+  top: 4px !important;
+  right: 4px !important;
+  color: #eaf3ff !important;
+  padding: 2px !important;
+}
+
+.pipeline-cancel:hover {
+  color: #ff6b6b !important;
+}
+
+/* ============================= */
+/* SIDEBAR HEADER                */
+/* ============================= */
+
+.pipeline-sidebar h3 {
+  color: #000000 !important;
+  padding: 12px 16px 4px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ============================= */
+/* PIPELINE SECTION HEADERS      */
+/* ============================= */
+
+.pipeline-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 4px 12px;
+  margin: 8px 0 4px 0;
+  border-bottom: 1px solid rgba(93,129,187,0.3);
+  background: linear-gradient(90deg, rgba(93,129,187,0.1) 0%, transparent 100%);
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.pipeline-section-header:hover {
+  background: linear-gradient(90deg, rgba(93,129,187,0.2) 0%, transparent 100%);
+  border-bottom-color: rgba(93,129,187,0.5);
+}
+
+.pipeline-section-header:active {
+  transform: scale(0.98);
+}
+
+.pipeline-section-header h4 {
+  color: #1e5aa0 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.section-count {
+  background: rgba(93,129,187,0.2) !important;
+  color: #1e5aa0 !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  padding: 2px 6px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(93,129,187,0.3) !important;
+}
+
+/* Chevron icon animation */
+.pipeline-section-header svg {
+  transition: transform 0.2s ease;
+  color: #1e5aa0 !important;
+}
+
+/* ============================= */
+/* MOBILE                        */
+/* ============================= */
+
+@media (max-width: 768px) {
+  .pipeline-sidebar {
+    width: 240px !important;
+    transform: translateX(100%) !important;
+  }
+
+  .pipeline-sidebar.active {
+    transform: translateX(0) !important;
+  }
+}

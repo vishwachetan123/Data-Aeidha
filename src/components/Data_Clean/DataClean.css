@@ -414,12 +414,48 @@ body {
   color: #374151;
 }
 
-.dc-connection {
-  fill: none;
-  stroke: #94a3b8;
-  stroke-width: 2;
-  stroke-linecap: round;
-  pointer-events: none;
+/* n8n Style Connection Lines */
+.n8n-connection {
+  stroke: #000000 !important;
+  stroke-width: 1.5px !important;
+  stroke-linecap: round !important;
+  fill: none !important;
+  transition: stroke 0.2s ease;
+}
+
+.n8n-connection:hover {
+  stroke: #3b82f6 !important;
+  stroke-width: 2px !important;
+}
+
+.n8n-connection-label {
+  fill: #ffffff !important;
+  stroke: #e5e7eb !important;
+  stroke-width: 1px !important;
+  transition: all 0.2s ease;
+}
+
+.n8n-connection-label:hover {
+  fill: #f8fafc !important;
+  stroke: #d1d5db !important;
+}
+
+.n8n-connection-text {
+  fill: #4b5563 !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+/* Arrow marker for n8n style */
+marker#n8n-arrowhead path {
+  fill: #000000 !important;
+  stroke: none !important;
+}
+
+marker#n8n-arrowhead:hover path {
+  fill: #3b82f6 !important;
 }
 
 .dc-modal-backdrop {
@@ -655,69 +691,57 @@ body {
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.03);
 }
 
-/* DataClean.css */
-.dc-root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-}
-
-.hj-node {
-  transition: transform 0.2s ease;
-}
-
-.hj-node:hover {
-  z-index: 1000;
-}
-
-.hj-node.selected .hj-pill {
-  background: #f0f9ff;
-  border: 1px solid #7dd3fc;
-}
-
-.hj-pill {
-  transition: all 0.2s ease;
-}
-
-.param-field {
-  margin-bottom: 16px;
-}
-
-.param-field label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #374151;
-}
-
-.param-field input,
-.param-field select {
+/* ZoomableCanvas styles */
+.dc-zoomable-canvas {
+  position: relative;
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
+  height: 100%;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.03);
+  transform-origin: top left;
+}
+
+/* ConnectionLine styles */
+.dc-connection-line {
+  position: absolute;
+  stroke: #94a3b8;
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Reset and base styles */
+* {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-.param-field input.error,
-.param-field select.error {
-  border-color: #ef4444;
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.error-message {
-  color: #ef4444;
-  font-size: 12px;
-  margin-top: 4px;
-  display: block;
+/* Operation Node */
+.operation-node {
+  transition: all 0.2s ease;
+  user-select: none;
 }
 
-.operations-dropdown {
-  z-index: 10000;
-  max-height: 400px;
-  overflow-y: auto;
+.operation-node:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
 }
 
-/* Custom scrollbar */
+.operation-node.selected {
+  box-shadow: 0 0 0 2px #3b82f6, 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -734,5 +758,386 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1a1;
+  background: #a8a8a8;
+}
+
+/* Code block styling */
+pre {
+  margin: 0;
+  padding: 0;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+/* Tooltip */
+[data-tooltip] {
+  position: relative;
+  cursor: help;
+}
+
+[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: #1f2937;
+  color: white;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 1000;
+  pointer-events: none;
+  margin-bottom: 5px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .right-sidebar {
+    width: 300px;
+  }
+}
+
+@media (max-width: 992px) {
+  .left-sidebar {
+    width: 240px;
+  }
+  
+  .right-sidebar {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 300px;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    z-index: 100;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .right-sidebar.visible {
+    transform: translateX(0);
+  }
+}
+
+/* Canvas Zoom Controls */
+.zoom-controls-canvas {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.9);
+  
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 6px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.zoom-controls-canvas:hover {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.zoom-controls-canvas button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.zoom-controls-canvas button:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.zoom-controls-canvas button:active {
+  transform: translateY(1px);
+}
+
+.zoom-controls-canvas .zoom-reset {
+  padding: 0 12px;
+  height: 28px;
+  font-size: 12px;
+  color: #4b5563;
+  min-width: 60px;
+  text-align: center;
+}
+
+.zoom-controls-canvas .zoom-button {
+  width: '28px';
+  height: '28px';
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.zoom-controls-canvas .auto-adjust {
+  padding: 0 12px;
+  height: 28px;
+  border: 1px solid #3b82f6;
+  background: #3b82f6;
+  color: white;
+  font-size: 12px;
+  min-width: 50px;
+  text-align: center;
+}
+
+.zoom-controls-canvas .auto-adjust:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.zoom-controls-canvas .separator {
+  width: 1px;
+  height: 20px;
+  background: #e5e7eb;
+  margin: 0 4px;
+}
+
+/* Remove old zoom controls from header */
+.dc-actions .zoom-controls {
+  display: none;
+}
+
+/* Parameter field styles */
+.param-field {
+  margin-bottom: 16px;
+}
+
+.param-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.param-field input,
+.param-field select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #1f2937;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.param-field input:focus,
+.param-field select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.param-field.missing input,
+.param-field.missing select {
+  border-color: #ef4444;
+}
+
+.error-message {
+  display: block;
+  font-size: 12px;
+  color: #ef4444;
+  margin-top: 4px;
+}
+
+/* Preview tabs */
+.preview-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.preview-tabs button {
+  padding: 8px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: white;
+  color: #374151;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.preview-tabs button:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.preview-tabs button.active {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: white;
+}
+
+/* Node hover effects */
+.hj-node {
+  transition: transform 0.2s ease;
+}
+
+.hj-node:hover {
+  transform: translateY(-2px);
+}
+
+.hj-node.selected .hj-pill {
+  background: #eff6ff;
+  border: 1px solid #3b82f6;
+}
+
+/* Pill styles */
+.hj-pill {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.hj-pill:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.hj-pill-text {
+  transition: color 0.2s ease;
+}
+
+.hj-node.selected .hj-pill-text {
+  color: #1e40af;
+}
+
+.hj-pill-actions button {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.hj-pill-actions button:hover {
+  opacity: 1;
+}
+
+/* Smooth animations for UI elements */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Smooth transitions for canvas elements */
+.hj-canvas * {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Enhanced scrollbar for canvas */
+.hj-canvas::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.hj-canvas::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 5px;
+}
+
+.hj-canvas::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 5px;
+}
+
+.hj-canvas::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Responsive adjustments for zoom controls */
+@media (max-width: 768px) {
+  .zoom-controls-canvas {
+    top: 8px;
+    right: 8px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  
+  .zoom-controls-canvas .zoom-reset {
+    padding: 0 8px;
+    min-width: 50px;
+    font-size: 11px;
+  }
+  
+  .zoom-controls-canvas .auto-adjust {
+    padding: 0 8px;
+    min-width: 40px;
+    font-size: 11px;
+  }
+  
+  .zoom-controls-canvas .zoom-button {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+}
+
+/* n8n connection enhancements */
+.hj-svg path.n8n-connection {
+  animation: lineDraw 0.5s ease-out forwards;
+}
+
+@keyframes lineDraw {
+  from {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Connection hover effects */
+.hj-svg path.n8n-connection:hover + rect.n8n-connection-label,
+.hj-svg path.n8n-connection:hover + rect.n8n-connection-label + text.n8n-connection-text {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* Connection labels */
+rect.n8n-connection-label,
+text.n8n-connection-text {
+  opacity: 0.7;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+rect.n8n-connection-label:hover,
+text.n8n-connection-text:hover {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* Selected connection highlighting */
+.hj-svg path.n8n-connection.selected {
+  stroke: #3b82f6 !important;
+  stroke-width: 2px !important;
+  filter: drop-shadow(0 0 2px rgba(59, 130, 246, 0.5));
 }
